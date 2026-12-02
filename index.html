@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; font-src 'self'; worker-src 'none'; frame-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WORKSPACE PRO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f9;color:#172033;font-family:Arial,sans-serif}
+header{background:#17243a;color:white;padding:22px 5%;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:23px;font-weight:bold;letter-spacing:1px}
+header span{color:#aab8ce;font-size:13px}
+main{max-width:1100px;margin:35px auto;padding:0 20px}
+h1{font-size:27px;margin-bottom:8px}
+.subtitle{color:#69758a;margin-bottom:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.card{background:white;border:1px solid #e1e6ef;border-radius:12px;padding:22px}
+.card h3{margin:0 0 12px;font-size:16px}
+.card p{color:#69758a;font-size:13px;line-height:1.5}
+.upload{margin-top:22px;background:white;border:1px solid #e1e6ef;border-radius:12px;padding:25px}
+button{background:#2463d3;color:white;border:0;border-radius:7px;padding:12px 20px;cursor:pointer;font-size:14px}
+button:hover{background:#174eae}
+input{margin:15px 0;max-width:100%}
+#status{margin-top:15px;color:#2463d3}
+#documents{margin-top:20px}
+.document{padding:12px;border-bottom:1px solid #e5e9f0}
+footer{text-align:center;color:#8a94a5;padding:35px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">WORKSPACE PRO</div>
+ <span>ПЛАТФОРМА АНАЛИЗА ДАННЫХ</span>
+</header>
+<main>
+ <h1>Рабочее пространство</h1>
+ <div class="subtitle">Загрузка документов, аналитика и управление отчётами</div>
+ <div class="grid">
+  <div class="card"><h3>Документы</h3><p>Загрузка и хранение исходных Excel-файлов.</p></div>
+  <div class="card"><h3>Аналитика</h3><p>Подготовка статистики и анализ данных.</p></div>
+  <div class="card"><h3>Dpin Analysis</h3><p>Анализ причин ошибок и тенденций.</p></div>
+  <div class="card"><h3>Отчёты</h3><p>Подготовка результатов анализа.</p></div>
+ </div>
+ <section class="upload">
+  <h2>Загрузить Excel-документ</h2>
+  <p>Поддерживаются форматы XLSX и XLSM. Максимальный размер — 100 МБ.</p>
+  <input type="file" id="file" accept=".xlsx,.xlsm">
+  <br>
+  <button id="uploadButton" type="button">Загрузить документ</button>
+  <div id="status"></div>
+  <div id="documents"></div>
+  <div id="analytics"></div>
+ </section>
+
+<section class="upload" id="comparisonPanel">
+ <h2>Сравнительный анализ документов</h2>
+ <p style="color:#69758a">Сравнение статистики двух Excel-отчётов по моделям автомобилей, блокам и этапам диагностики.</p>
+
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px;margin:20px 0">
+
+  <div>
+   <label for="compareOld"><b>Предыдущий отчёт</b></label>
+   <select id="compareOld" style="display:block;width:100%;padding:12px;margin-top:8px"></select>
+  </div>
+
+  <div>
+   <label for="compareNew"><b>Текущий отчёт</b></label>
+   <select id="compareNew" style="display:block;width:100%;padding:12px;margin-top:8px"></select>
+  </div>
+
+  <div>
+   <label for="compareModel"><b>Модель автомобиля</b></label>
+   <select id="compareModel" style="display:block;width:100%;padding:12px;margin-top:8px">
+    <option value="all">Все модели</option>
+    <option value="cs145">CS145</option>
+    <option value="cs133">CS133</option>
+   </select>
+  </div>
+
+  <div>
+   <label for="compareStage"><b>Этап диагностики</b></label>
+   <select id="compareStage" style="display:block;width:100%;padding:12px;margin-top:8px">
+    <option value="all">Все этапы</option>
+    <option value="INI">INI</option>
+    <option value="EOL">EOL</option>
+    <option value="QUIT">QUIT</option>
+   </select>
+  </div>
+
+  <div>
+   <label for="compareMode"><b>Режим сравнения</b></label>
+   <select id="compareMode" style="display:block;width:100%;padding:12px;margin-top:8px">
+    <option value="blocks">По блокам</option>
+    <option value="top_errors">По TOP DTC</option>
+   </select>
+  </div>
+
+ </div>
+
+ <button id="compareButton" type="button" disabled>Сравнить документы</button>
+ <div id="compareStatus" style="margin-top:15px;color:#69758a">Модуль настраивается.</div>
+ <div id="compareResults" style="margin-top:20px;overflow-x:auto"></div>
+</section>
+
+
+<section id="reportCenter" style="background:white;padding:24px;border-radius:14px;margin-top:24px">
+<h2>&#1062;&#1077;&#1085;&#1090;&#1088; &#1086;&#1090;&#1095;&#1105;&#1090;&#1086;&#1074;</h2>
+<p style="color:#69758a">WORKSPACE PRO / REPORT CENTER</p>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:20px 0">
+
+<div style="padding:18px;border:1px solid #dce4ef;border-top:4px solid #16a34a;border-radius:10px">
+<strong>Original Excel</strong>
+<p style="color:#16a34a">Available</p>
+<span>XLSX / XLSM</span>
+</div>
+
+<div style="padding:18px;border:1px solid #dce4ef;border-top:4px solid #2563eb;border-radius:10px">
+<strong>Analytics Excel</strong>
+<p style="color:#69758a">Coming soon</p>
+</div>
+
+<div style="padding:18px;border:1px solid #dce4ef;border-top:4px solid #dc2626;border-radius:10px">
+<strong>PDF Report</strong>
+<p style="color:#69758a">Coming soon</p>
+</div>
+
+<div style="padding:18px;border:1px solid #dce4ef;border-top:4px solid #ea580c;border-radius:10px">
+<strong>PowerPoint</strong>
+<p style="color:#69758a">Coming soon</p>
+</div>
+
+</div>
+
+<h3>&#1060;&#1086;&#1088;&#1084;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1086;&#1090;&#1095;&#1105;&#1090;&#1072;</h3>
+
+<select id="reportDocument" style="width:100%;padding:12px;border:1px solid #ccd5e2;border-radius:8px;margin-bottom:12px"></select>
+
+<button id="reportCreateButton" type="button">&#1057;&#1092;&#1086;&#1088;&#1084;&#1080;&#1088;&#1086;&#1074;&#1072;&#1090;&#1100; Excel</button>
+
+<button id="reportRefreshButton" type="button">&#1054;&#1073;&#1085;&#1086;&#1074;&#1080;&#1090;&#1100;</button>
+
+<p id="reportStatus" role="status"></p>
+
+<h3>&#1048;&#1089;&#1090;&#1086;&#1088;&#1080;&#1103; &#1086;&#1090;&#1095;&#1105;&#1090;&#1086;&#1074;</h3>
+
+<div id="reportHistory"></div>
+</section>
+
+</main>
+<footer>WORKSPACE PRO · Локальная версия платформы</footer>
+<script src="./xlsx.full.min.js"></script>
+<script src="./workspace-engine.js"></script>
+<script src="./workspace-comparison.js"></script>
+<script src="./workspace-app.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
