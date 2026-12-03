@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 const WorkspacePublicationViewV2 = (() => {
 
@@ -109,7 +109,7 @@ const WorkspacePublicationViewV2 = (() => {
         ));
 
         for (const name of available) {
-            model.add(new Option(name, name));
+            model.add(new Option(WorkspaceModelLabel(name), name));
         }
 
         const from = control(
@@ -185,7 +185,7 @@ const WorkspacePublicationViewV2 = (() => {
 
             for (const name of selected) {
 
-                element("h3", name, results);
+                element("h3", WorkspaceModelLabel(name), results);
 
                 const grid = element(
                     "div", null, results

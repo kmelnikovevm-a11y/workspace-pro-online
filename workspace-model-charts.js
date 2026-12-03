@@ -337,7 +337,7 @@ const WorkspaceModelCharts = (() => {
             renderChart(
                 group,
                 parent,
-                first.model + " / " + first.category
+                WorkspaceModelLabel(first.model) + " / " + first.category
             );
         }
     }

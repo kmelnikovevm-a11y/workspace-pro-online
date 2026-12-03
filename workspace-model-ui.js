@@ -152,7 +152,7 @@
         for (const name of models) {
 
             const title = document.createElement("h3");
-            title.textContent = name;
+            title.textContent = WorkspaceModelLabel(name);
             results.appendChild(title);
 
             const grid = document.createElement("div");

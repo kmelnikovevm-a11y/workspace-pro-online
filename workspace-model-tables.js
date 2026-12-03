@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 const WorkspaceModelTables = (() => {
 
@@ -86,7 +86,7 @@ const WorkspaceModelTables = (() => {
                     a.rank - b.rank
                 );
 
-                element("h3", model, content);
+                element("h3", WorkspaceModelLabel(model), content);
 
                 if (!rows.length) {
 

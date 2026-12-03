@@ -694,7 +694,7 @@ function renderComparison(){
   '<th>Было</th><th>Стало</th><th>Разница</th><th>Изменение %</th><th>Статус</th></tr>';
 
   rows.forEach(r=>{
-   html+='<tr><td>'+comparisonEscape(r.model.toUpperCase())+'</td>'+
+   html+='<tr><td>'+comparisonEscape(WorkspaceModelLabel(r.model))+'</td>'+
    '<td>'+comparisonEscape(r.stage)+'</td>'+
    '<td><b>'+comparisonEscape(r.block)+'</b></td>'+
    (mode==='top_errors'?'<td>'+comparisonEscape(r.dtc)+'</td>':'')+
@@ -850,3 +850,12 @@ document.getElementById('reportCreateButton')
 
 document.getElementById('reportRefreshButton')
     .addEventListener('click', wpRefreshReports);
+
+
+function WorkspaceModelLabel(value) {
+    const key = String(value).toUpperCase();
+    if (key === "CS145") return "UMO 8";
+    if (key === "CS133") return "UMO5";
+    return String(value);
+}
+
