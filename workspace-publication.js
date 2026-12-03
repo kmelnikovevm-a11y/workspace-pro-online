@@ -1,0 +1,633 @@
+
+"use strict";
+
+const WorkspacePublication = (() => {
+
+    const stages = ["INI", "EOL", "QUIT"];
+
+    function validCount(value) {
+        return typeof value === "number" &&
+            Number.isSafeInteger(value) &&
+            value >= 0;
+    }
+
+    function validDate(value) {
+        const date = String(value ?? "").slice(0, 10);
+
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+            return null;
+        }
+
+        const parsed = new Date(date + "T00:00:00Z");
+
+        if (!Number.isFinite(parsed.getTime())) {
+            return null;
+        }
+
+        return parsed.toISOString().slice(0, 10) === date
+            ? date
+            : null;
+    }
+
+    function sanitize(analytics) {
+
+        const statistics = [];
+        const daily = new Map();
+
+        if (!Array.isArray(analytics.statistics) ||
+            !Array.isArray(analytics.trend)) {
+            throw new Error("Invalid analytics structure.");
+        }
+
+        for (const row of analytics.statistics) {
+
+            const stage = String(
+                row["\u042d\u0442\u0430\u043f"] ?? ""
+            ).trim().toUpperCase();
+
+            const rank = row["\u0420\u0430\u043d\u0433"];
+
+            const count = row[
+                "\u0423\u043d\u0438\u043a\u0430\u043b\u044c\u043d\u044b\u0435 \u043e\u0448\u0438\u0431\u043a\u0438"
+            ];
+
+            if (!stages.includes(stage) ||
+                !validCount(rank) ||
+                rank < 1 ||
+                rank > 3 ||
+                !validCount(count)) {
+                throw new Error("Invalid statistics row.");
+            }
+
+            statistics.push({
+                stage: stage,
+                rank: rank,
+                errors: count
+            });
+        }
+
+        for (const row of analytics.trend) {
+
+            const date = validDate(
+                row["\u0414\u0430\u0442\u0430"]
+            );
+
+            const count = row[
+                "\u041e\u0448\u0438\u0431\u043a\u0438 \u0437\u0430 \u0434\u0435\u043d\u044c"
+            ];
+
+            if (!date || !validCount(count)) {
+                throw new Error("Invalid trend row.");
+            }
+
+            const total = (daily.get(date) ?? 0) + count;
+
+            if (!validCount(total)) {
+                throw new Error("Trend total overflow.");
+            }
+
+            daily.set(date, total);
+        }
+
+        const trend = Array.from(daily.entries())
+            .sort((a, b) => a[0].localeCompare(b[0]))
+            .map(([date, errors]) => ({
+                date: date,
+                errors: errors
+            }));
+
+        if (!statistics.length && !trend.length) {
+            throw new Error("No statistics available.");
+        }
+
+        return {
+            schema_version: 1,
+            prepared_at: new Date().toISOString(),
+            statistics: statistics,
+            trend: trend
+        };
+    }
+
+    async function prepare(documentId) {
+
+        const analytics =
+            await WorkspaceEngine.getAnalytics(documentId);
+
+        return sanitize(analytics);
+    }
+
+    return Object.freeze({
+        prepare,
+        sanitize
+    });
+
+})();
+
+
+
+// PUBLICATION_UI_V1
+
+(() => {
+
+    const select = document.getElementById("publicationDocument");
+    const status = document.getElementById("publicationStatus");
+    const preview = document.getElementById("publicationPreview");
+    const approved = document.getElementById("publicationApproved");
+    const download = document.getElementById("publicationDownloadButton");
+    const prepare = document.getElementById("publicationPrepareButton");
+
+    let snapshot = null;
+    let revision = 0;
+
+    function reset() {
+        revision++;
+        snapshot = null;
+        approved.checked = false;
+        download.disabled = true;
+        preview.replaceChildren();
+        status.textContent = "";
+    }
+
+    function refreshDocuments() {
+
+        reset();
+
+        const previous = select.value;
+        const documents = WorkspaceEngine.listDocuments();
+
+        select.replaceChildren();
+
+        for (const item of documents) {
+
+            const option = document.createElement("option");
+
+            option.value = item.id;
+            option.textContent = item.original_name;
+
+            select.appendChild(option);
+        }
+
+        if (documents.some(item => item.id === previous)) {
+            select.value = previous;
+        }
+
+        prepare.disabled = !documents.length;
+
+        status.textContent = documents.length
+            ? "Документов: " + documents.length
+            : "Загрузите Excel-файл.";
+    }
+
+    async function prepareStatistics() {
+
+        reset();
+
+        const current = revision;
+        const id = select.value;
+
+        if (!id) return;
+
+        prepare.disabled = true;
+        status.textContent = "Подготовка статистики...";
+
+        try {
+
+            const result = await WorkspacePublication.prepare(id);
+
+            if (current !== revision) return;
+
+            if (!WorkspaceEngine.listDocuments().some(
+                item => item.id === id
+            )) {
+                throw new Error("Document was deleted.");
+            }
+
+            snapshot = result;
+
+            const title = document.createElement("h3");
+            title.textContent = "Предпросмотр публикации";
+
+            const info = document.createElement("p");
+
+            info.textContent =
+                "Строк TOP: " + result.statistics.length +
+                " | Дней: " + result.trend.length;
+
+            const json = document.createElement("pre");
+
+            json.style.cssText =
+                "background:#f3f5f9;padding:16px;" +
+                "border-radius:8px;max-height:350px;" +
+                "overflow:auto;font-size:12px";
+
+            json.textContent = JSON.stringify(result, null, 2);
+
+            preview.append(title, info, json);
+
+            status.textContent =
+                "Готово к проверке. Данные не опубликованы.";
+
+        } catch (error) {
+
+            if (current === revision) {
+                status.textContent = error.message;
+            }
+
+        } finally {
+
+            prepare.disabled = !select.value;
+        }
+    }
+
+    approved.addEventListener("change", () => {
+        download.disabled = !snapshot || !approved.checked;
+    });
+
+    select.addEventListener("change", reset);
+
+    download.addEventListener("click", () => {
+
+        if (!snapshot || !approved.checked) return;
+
+        if (!WorkspaceEngine.listDocuments().some(
+            item => item.id === select.value
+        )) {
+            reset();
+            status.textContent = "Document was deleted.";
+            return;
+        }
+
+        const blob = new Blob(
+            [JSON.stringify(snapshot, null, 2)],
+            {type: "application/json;charset=utf-8"}
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "published-statistics.json";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+
+        status.textContent =
+            "JSON скачан. Данные не опубликованы.";
+    });
+
+    document.getElementById("publicationRefreshButton")
+        .addEventListener("click", refreshDocuments);
+
+    prepare.addEventListener("click", prepareStatistics);
+
+    refreshDocuments();
+
+})();
+
+
+
+// SHARED_STATISTICS_UI_V1
+
+(() => {
+
+    const status = document.getElementById("sharedStatus");
+    const results = document.getElementById("sharedResults");
+    const refresh = document.getElementById("sharedRefreshButton");
+
+    const stages = ["INI", "EOL", "QUIT"];
+
+    function validCount(value) {
+        return Number.isSafeInteger(value) && value >= 0;
+    }
+
+    function validDate(value) {
+        if (typeof value !== "string" ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+
+        const date = new Date(value + "T00:00:00Z");
+
+        return Number.isFinite(date.getTime()) &&
+            date.toISOString().slice(0, 10) === value;
+    }
+
+    function validate(data) {
+
+        if (!data || data.schema_version !== 1 ||
+            !Array.isArray(data.statistics) ||
+            !Array.isArray(data.trend) ||
+            typeof data.prepared_at !== "string" ||
+            !Number.isFinite(Date.parse(data.prepared_at))) {
+            throw new Error("Invalid statistics file.");
+        }
+
+        if (data.statistics.length > 10000 ||
+            data.trend.length > 10000) {
+            throw new Error("Statistics limit exceeded.");
+        }
+
+        for (const row of data.statistics) {
+            if (!row ||
+                !stages.includes(row.stage) ||
+                ![1, 2, 3].includes(row.rank) ||
+                !validCount(row.errors)) {
+                throw new Error("Invalid TOP statistics.");
+            }
+        }
+
+        const dates = new Set();
+
+        for (const row of data.trend) {
+            if (!row ||
+                !validDate(row.date) ||
+                !validCount(row.errors) ||
+                dates.has(row.date)) {
+                throw new Error("Invalid trend data.");
+            }
+
+            dates.add(row.date);
+        }
+
+        return data;
+    }
+
+    function element(tag, text, parent) {
+
+        const node = document.createElement(tag);
+
+        if (text !== null) node.textContent = text;
+
+        if (parent) parent.appendChild(node);
+
+        return node;
+    }
+
+    function render(data) {
+
+        results.replaceChildren();
+
+        const notice = element(
+            "p",
+            data.demo === true
+                ? "\u0414\u0435\u043c\u043e\u043d\u0441\u0442\u0440\u0430\u0446\u0438\u043e\u043d\u043d\u044b\u0435 \u0434\u0430\u043d\u043d\u044b\u0435"
+                : "\u041e\u043f\u0443\u0431\u043b\u0438\u043a\u043e\u0432\u0430\u043d\u043d\u044b\u0435 \u0434\u0430\u043d\u043d\u044b\u0435",
+            results
+        );
+
+        notice.style.color = "#b45309";
+
+        element(
+            "p",
+            "Подготовлено: " +
+            new Date(data.prepared_at).toLocaleString("ru-RU"),
+            results
+        );
+
+        const cards = element("div", null, results);
+
+        cards.style.cssText =
+            "display:grid;grid-template-columns:" +
+            "repeat(auto-fit,minmax(150px,1fr));gap:12px";
+
+        for (const stage of stages) {
+
+            const rows = data.statistics.filter(
+                row => row.stage === stage && row.rank === 1
+            );
+
+            const card = element("div", null, cards);
+
+            card.className = "card";
+
+            element("h3", stage + " / TOP 1", card);
+
+            const value = element(
+                "h2",
+                rows.length
+                    ? String(Math.max(...rows.map(r => r.errors)))
+                    : "-",
+                card
+            );
+
+            value.style.color = "#2563eb";
+
+            element("p", "Максимум TOP 1", card);
+        }
+
+        element("h3", "Статистика TOP ошибок", results);
+
+        const filter = element("select", null, results);
+
+        filter.style.cssText = "padding:10px;margin:10px 0";
+
+        for (const stage of ["ALL", ...stages]) {
+            const option = element("option", stage === "ALL" ? "Все" : stage, filter);
+            option.value = stage;
+        }
+
+        const table = element("table", null, results);
+
+        table.style.cssText =
+            "width:100%;border-collapse:collapse";
+
+        const head = element("thead", null, table);
+        const header = element("tr", null, head);
+
+        for (const name of ["Этап", "Ранг", "Уникальные ошибки"]) {
+            const cell = element("th", name, header);
+            cell.style.cssText =
+                "padding:10px;background:#17243a;color:white";
+        }
+
+        const body = element("tbody", null, table);
+
+        function renderTable() {
+
+            body.replaceChildren();
+
+            for (const row of data.statistics) {
+
+                if (filter.value !== "ALL" &&
+                    row.stage !== filter.value) continue;
+
+                const tr = element("tr", null, body);
+
+                for (const value of [
+                    row.stage, row.rank, row.errors
+                ]) {
+                    const td = element("td", String(value), tr);
+
+                    td.style.cssText =
+                        "padding:10px;text-align:center;" +
+                        "border-bottom:1px solid #e1e6ef";
+                }
+            }
+        }
+
+        filter.addEventListener("change", renderTable);
+
+        renderTable();
+
+        element("h3", "Динамика ошибок по дням", results);
+
+        const trend = [...data.trend].sort(
+            (a,b) => a.date.localeCompare(b.date)
+        );
+
+        if (!trend.length) {
+            element("p", "Нет данных.", results);
+            return;
+        }
+
+        const ns = "http://www.w3.org/2000/svg";
+
+        const svg = document.createElementNS(ns, "svg");
+
+        svg.setAttribute("viewBox", "0 0 900 280");
+        svg.setAttribute("width", "100%");
+        svg.setAttribute("role", "img");
+        svg.setAttribute("aria-label", "Динамика ошибок по дням");
+
+        const max = trend.reduce(
+            (m,row) => Math.max(m,row.errors), 1
+        );
+
+        function draw(tag, attrs, text) {
+
+            const node = document.createElementNS(ns, tag);
+
+            for (const [key,value] of Object.entries(attrs)) {
+                node.setAttribute(key, String(value));
+            }
+
+            if (text !== undefined) node.textContent = text;
+
+            svg.appendChild(node);
+
+            return node;
+        }
+
+        for (let i = 0; i <= 4; i++) {
+
+            const y = 20 + i * 50;
+
+            draw("line", {
+                x1: 65, y1: y, x2: 875, y2: y,
+                stroke: "#dce4ef"
+            });
+
+            draw("text", {
+                x: 60, y: y + 4,
+                "text-anchor": "end",
+                "font-size": 11,
+                fill: "#69758a"
+            }, String(Math.round(max * (1 - i / 4))));
+        }
+
+        const points = trend.map((row,i) => {
+
+            const x = trend.length === 1
+                ? 470
+                : 65 + i * 810 / (trend.length - 1);
+
+            const y = 220 - row.errors / max * 200;
+
+            return {x, y, row};
+        });
+
+        draw("polyline", {
+            points: points.map(p => p.x + "," + p.y).join(" "),
+            fill: "none",
+            stroke: "#2563eb",
+            "stroke-width": 3
+        });
+
+        for (const p of points) {
+
+            const circle = draw("circle", {
+                cx: p.x, cy: p.y, r: 3,
+                fill: "#2563eb"
+            });
+
+            const title = document.createElementNS(ns, "title");
+
+            title.textContent =
+                p.row.date + ": " + p.row.errors;
+
+            circle.appendChild(title);
+        }
+
+        draw("text", {
+            x: 65, y: 250,
+            "font-size": 12,
+            fill: "#69758a"
+        }, trend[0].date);
+
+        if (trend.length > 1) {
+            draw("text", {
+                x: 875, y: 250,
+                "text-anchor": "end",
+                "font-size": 12,
+                fill: "#69758a"
+            }, trend[trend.length - 1].date);
+        }
+
+        results.appendChild(svg);
+
+        element(
+            "p",
+            "Дневные значения - сумма ошибок, а не число уникальных автомобилей.",
+            results
+        );
+    }
+
+    async function loadSharedStatistics() {
+
+        refresh.disabled = true;
+        status.textContent = "Загрузка статистики...";
+        results.replaceChildren();
+
+        try {
+
+            const response = await fetch(
+                "./published-statistics.json",
+                {
+                    cache: "no-store",
+                    credentials: "omit",
+                    mode: "same-origin",
+                    redirect: "error"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Статистика недоступна.");
+            }
+
+            const text = await response.text();
+
+            if (text.length > 2000000) {
+                throw new Error("Statistics file too large.");
+            }
+
+            render(validate(JSON.parse(text)));
+
+            status.textContent = "Статистика загружена.";
+
+        } catch (error) {
+
+            results.replaceChildren();
+            status.textContent = error.message;
+
+        } finally {
+
+            refresh.disabled = false;
+        }
+    }
+
+    refresh.addEventListener("click", loadSharedStatistics);
+
+    loadSharedStatistics();
+
+})();

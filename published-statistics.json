@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "demo": true,
+  "prepared_at": "2026-12-03T05:43:44.384410+00:00",
+  "statistics": [
+    {
+      "stage": "INI",
+      "rank": 1,
+      "errors": 25
+    },
+    {
+      "stage": "INI",
+      "rank": 2,
+      "errors": 17
+    },
+    {
+      "stage": "INI",
+      "rank": 3,
+      "errors": 10
+    },
+    {
+      "stage": "EOL",
+      "rank": 1,
+      "errors": 32
+    },
+    {
+      "stage": "EOL",
+      "rank": 2,
+      "errors": 21
+    },
+    {
+      "stage": "EOL",
+      "rank": 3,
+      "errors": 14
+    },
+    {
+      "stage": "QUIT",
+      "rank": 1,
+      "errors": 8
+    },
+    {
+      "stage": "QUIT",
+      "rank": 2,
+      "errors": 5
+    },
+    {
+      "stage": "QUIT",
+      "rank": 3,
+      "errors": 2
+    }
+  ],
+  "trend": [
+    {
+      "date": "2026-11-25",
+      "errors": 32
+    },
+    {
+      "date": "2026-11-26",
+      "errors": 28
+    },
+    {
+      "date": "2026-11-27",
+      "errors": 35
+    },
+    {
+      "date": "2026-11-28",
+      "errors": 22
+    },
+    {
+      "date": "2026-11-29",
+      "errors": 26
+    },
+    {
+      "date": "2026-11-30",
+      "errors": 18
+    },
+    {
+      "date": "2026-12-01",
+      "errors": 15
+    }
+  ]
+}

@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; font-src 'self'; worker-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; font-src 'self'; worker-src 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WORKSPACE PRO</title>
 <style>
@@ -44,7 +44,22 @@ footer{text-align:center;color:#8a94a5;padding:35px;font-size:12px}
   <div class="card"><h3>Dpin Analysis</h3><p>Анализ причин ошибок и тенденций.</p></div>
   <div class="card"><h3>Отчёты</h3><p>Подготовка результатов анализа.</p></div>
  </div>
- <section class="upload">
+ 
+<section class="upload" id="sharedStatistics">
+<h2>Общая статистика</h2>
+<p style="color:#69758a">
+Опубликованные результаты для всех посетителей.
+</p>
+<button id="sharedRefreshButton" type="button">
+Обновить статистику
+</button>
+<p id="sharedStatus" role="status">
+Загрузка...
+</p>
+<div id="sharedResults" style="overflow-x:auto"></div>
+</section>
+
+<section class="upload">
   <h2>Загрузить Excel-документ</h2>
   <p>Поддерживаются форматы XLSX и XLSM. Максимальный размер — 100 МБ.</p>
   <input type="file" id="file" accept=".xlsx,.xlsm">
@@ -150,12 +165,47 @@ footer{text-align:center;color:#8a94a5;padding:35px;font-size:12px}
 <div id="reportHistory"></div>
 </section>
 
+
+<section class="upload" id="publicationPanel">
+<h2>Подготовка публикации</h2>
+<p style="color:#69758a">
+Подготовка показателей из Excel.
+</p>
+<p style="color:#b45309">
+Внимание: данные будут доступны всем.
+</p>
+<label for="publicationDocument">
+Выберите документ
+</label>
+<select id="publicationDocument"
+style="display:block;width:100%;padding:12px;margin:12px 0">
+</select>
+<button id="publicationRefreshButton" type="button">
+Обновить список
+</button>
+<button id="publicationPrepareButton" type="button">
+Подготовить статистику
+</button>
+<p id="publicationStatus" role="status"></p>
+<div id="publicationPreview" style="overflow-x:auto"></div>
+<label>
+<input type="checkbox" id="publicationApproved">
+Данные проверены и разрешены к публикации
+</label>
+<div>
+<button id="publicationDownloadButton" type="button" disabled>
+Скачать файл для публикации
+</button>
+</div>
+</section>
+
 </main>
 <footer>WORKSPACE PRO · Локальная версия платформы</footer>
 <script src="./xlsx.full.min.js"></script>
 <script src="./workspace-engine.js"></script>
 <script src="./workspace-comparison.js"></script>
 <script src="./workspace-app.js"></script>
+<script src="./workspace-publication.js"></script>
 </body>
 </html>
 
