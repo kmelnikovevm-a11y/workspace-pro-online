@@ -1,0 +1,2318 @@
+{
+  "schema_version": 2,
+  "prepared_at": "2026-12-03T11:47:05.982Z",
+  "statistics": [
+    {
+      "model": "CS145",
+      "stage": "INI",
+      "rank": 1,
+      "errors": 42
+    },
+    {
+      "model": "CS145",
+      "stage": "INI",
+      "rank": 2,
+      "errors": 39
+    },
+    {
+      "model": "CS145",
+      "stage": "INI",
+      "rank": 3,
+      "errors": 37
+    },
+    {
+      "model": "CS145",
+      "stage": "EOL",
+      "rank": 1,
+      "errors": 58
+    },
+    {
+      "model": "CS145",
+      "stage": "EOL",
+      "rank": 2,
+      "errors": 13
+    },
+    {
+      "model": "CS145",
+      "stage": "EOL",
+      "rank": 3,
+      "errors": 9
+    },
+    {
+      "model": "CS145",
+      "stage": "QUIT",
+      "rank": 1,
+      "errors": 22
+    },
+    {
+      "model": "CS145",
+      "stage": "QUIT",
+      "rank": 2,
+      "errors": 13
+    },
+    {
+      "model": "CS145",
+      "stage": "QUIT",
+      "rank": 3,
+      "errors": 7
+    },
+    {
+      "model": "CS133",
+      "stage": "INI",
+      "rank": 1,
+      "errors": 43
+    },
+    {
+      "model": "CS133",
+      "stage": "INI",
+      "rank": 2,
+      "errors": 37
+    },
+    {
+      "model": "CS133",
+      "stage": "INI",
+      "rank": 3,
+      "errors": 31
+    },
+    {
+      "model": "CS133",
+      "stage": "EOL",
+      "rank": 1,
+      "errors": 22
+    },
+    {
+      "model": "CS133",
+      "stage": "EOL",
+      "rank": 2,
+      "errors": 19
+    },
+    {
+      "model": "CS133",
+      "stage": "EOL",
+      "rank": 3,
+      "errors": 15
+    },
+    {
+      "model": "CS133",
+      "stage": "QUIT",
+      "rank": 1,
+      "errors": 4
+    },
+    {
+      "model": "CS133",
+      "stage": "QUIT",
+      "rank": 2,
+      "errors": 1
+    },
+    {
+      "model": "CS133",
+      "stage": "QUIT",
+      "rank": 3,
+      "errors": 1
+    }
+  ],
+  "trend": [
+    {
+      "model": "CS145",
+      "date": "2026-06-01",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-02",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-03",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-04",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-05",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-06",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-07",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-08",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-09",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-10",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-11",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-12",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-13",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-14",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-15",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-16",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-17",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-18",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-19",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-20",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-21",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-22",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-23",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-24",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-25",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-26",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-27",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-28",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-29",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-06-30",
+      "errors": 2,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-01",
+      "errors": 2,
+      "average": 0.5714285714285714
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-02",
+      "errors": 1,
+      "average": 0.7142857142857142
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-03",
+      "errors": 0,
+      "average": 0.7142857142857142
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-04",
+      "errors": 0,
+      "average": 0.7142857142857142
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-05",
+      "errors": 0,
+      "average": 0.7142857142857142
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-06",
+      "errors": 0,
+      "average": 0.7142857142857142
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-07",
+      "errors": 0,
+      "average": 0.42857142857142855
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-08",
+      "errors": 4,
+      "average": 0.7142857142857142
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-09",
+      "errors": 0,
+      "average": 0.5714285714285714
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-10",
+      "errors": 0,
+      "average": 0.5714285714285714
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-11",
+      "errors": 0,
+      "average": 0.5714285714285714
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-12",
+      "errors": 0,
+      "average": 0.5714285714285714
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-13",
+      "errors": 0,
+      "average": 0.5714285714285714
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-14",
+      "errors": 12,
+      "average": 2.2857142857142856
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-15",
+      "errors": 0,
+      "average": 1.7142857142857144
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-16",
+      "errors": 1,
+      "average": 1.8571428571428572
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-17",
+      "errors": 0,
+      "average": 1.8571428571428572
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-18",
+      "errors": 4,
+      "average": 2.4285714285714284
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-19",
+      "errors": 3,
+      "average": 2.857142857142857
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-20",
+      "errors": 3,
+      "average": 3.2857142857142856
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-21",
+      "errors": 8,
+      "average": 2.7142857142857144
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-22",
+      "errors": 7,
+      "average": 3.714285714285714
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-23",
+      "errors": 1,
+      "average": 3.7142857142857144
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-24",
+      "errors": 0,
+      "average": 3.7142857142857144
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-25",
+      "errors": 9,
+      "average": 4.428571428571429
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-26",
+      "errors": 0,
+      "average": 3.9999999999999996
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-27",
+      "errors": 0,
+      "average": 3.571428571428571
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-28",
+      "errors": 0,
+      "average": 2.4285714285714284
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-29",
+      "errors": 5,
+      "average": 2.142857142857143
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-30",
+      "errors": 3,
+      "average": 2.4285714285714284
+    },
+    {
+      "model": "CS145",
+      "date": "2026-07-31",
+      "errors": 11,
+      "average": 4
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-01",
+      "errors": 0,
+      "average": 2.7142857142857144
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-02",
+      "errors": 0,
+      "average": 2.7142857142857144
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-03",
+      "errors": 4,
+      "average": 3.2857142857142856
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-04",
+      "errors": 1,
+      "average": 3.428571428571429
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-05",
+      "errors": 1,
+      "average": 2.8571428571428568
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-06",
+      "errors": 3,
+      "average": 2.8571428571428568
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-07",
+      "errors": 0,
+      "average": 1.2857142857142856
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-08",
+      "errors": 0,
+      "average": 1.2857142857142856
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-09",
+      "errors": 0,
+      "average": 1.2857142857142856
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-10",
+      "errors": 0,
+      "average": 0.7142857142857142
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-11",
+      "errors": 0,
+      "average": 0.5714285714285714
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-12",
+      "errors": 0,
+      "average": 0.42857142857142855
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-13",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-14",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-15",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-16",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-17",
+      "errors": 1,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-18",
+      "errors": 3,
+      "average": 0.5714285714285714
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-19",
+      "errors": 0,
+      "average": 0.5714285714285714
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-20",
+      "errors": 3,
+      "average": 1
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-21",
+      "errors": 1,
+      "average": 1.1428571428571428
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-22",
+      "errors": 1,
+      "average": 1.2857142857142856
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-23",
+      "errors": 0,
+      "average": 1.2857142857142856
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-24",
+      "errors": 3,
+      "average": 1.5714285714285714
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-25",
+      "errors": 0,
+      "average": 1.1428571428571428
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-26",
+      "errors": 2,
+      "average": 1.4285714285714286
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-27",
+      "errors": 6,
+      "average": 1.8571428571428572
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-28",
+      "errors": 1,
+      "average": 1.8571428571428572
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-29",
+      "errors": 4,
+      "average": 2.2857142857142856
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-30",
+      "errors": 0,
+      "average": 2.2857142857142856
+    },
+    {
+      "model": "CS145",
+      "date": "2026-08-31",
+      "errors": 14,
+      "average": 3.857142857142857
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-01",
+      "errors": 11,
+      "average": 5.428571428571429
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-02",
+      "errors": 12,
+      "average": 6.857142857142857
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-03",
+      "errors": 3,
+      "average": 6.428571428571428
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-04",
+      "errors": 12,
+      "average": 8
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-05",
+      "errors": 2,
+      "average": 7.714285714285714
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-06",
+      "errors": 0,
+      "average": 7.714285714285714
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-07",
+      "errors": 7,
+      "average": 6.714285714285714
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-08",
+      "errors": 10,
+      "average": 6.571428571428571
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-09",
+      "errors": 7,
+      "average": 5.857142857142858
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-10",
+      "errors": 13,
+      "average": 7.285714285714286
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-11",
+      "errors": 17,
+      "average": 8
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-12",
+      "errors": 14,
+      "average": 9.714285714285715
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-13",
+      "errors": 0,
+      "average": 9.714285714285715
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-14",
+      "errors": 11,
+      "average": 10.285714285714285
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-15",
+      "errors": 8,
+      "average": 10
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-16",
+      "errors": 7,
+      "average": 10
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-17",
+      "errors": 4,
+      "average": 8.714285714285715
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-18",
+      "errors": 15,
+      "average": 8.428571428571429
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-19",
+      "errors": 16,
+      "average": 8.714285714285715
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-20",
+      "errors": 0,
+      "average": 8.714285714285715
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-21",
+      "errors": 21,
+      "average": 10.142857142857142
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-22",
+      "errors": 1,
+      "average": 9.142857142857144
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-23",
+      "errors": 7,
+      "average": 9.142857142857142
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-24",
+      "errors": 5,
+      "average": 9.285714285714286
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-25",
+      "errors": 4,
+      "average": 7.714285714285714
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-26",
+      "errors": 7,
+      "average": 6.428571428571429
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-27",
+      "errors": 0,
+      "average": 6.428571428571429
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-28",
+      "errors": 4,
+      "average": 4
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-29",
+      "errors": 1,
+      "average": 4
+    },
+    {
+      "model": "CS145",
+      "date": "2026-09-30",
+      "errors": 0,
+      "average": 3
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-01",
+      "errors": 6,
+      "average": 3.142857142857143
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-02",
+      "errors": 5,
+      "average": 3.2857142857142856
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-03",
+      "errors": 0,
+      "average": 2.2857142857142856
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-04",
+      "errors": 0,
+      "average": 2.2857142857142856
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-05",
+      "errors": 6,
+      "average": 2.571428571428571
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-06",
+      "errors": 9,
+      "average": 3.714285714285714
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-07",
+      "errors": 11,
+      "average": 5.285714285714286
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-08",
+      "errors": 13,
+      "average": 6.285714285714285
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-09",
+      "errors": 8,
+      "average": 6.7142857142857135
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-10",
+      "errors": 0,
+      "average": 6.7142857142857135
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-11",
+      "errors": 0,
+      "average": 6.7142857142857135
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-12",
+      "errors": 0,
+      "average": 5.857142857142857
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-13",
+      "errors": 2,
+      "average": 4.857142857142857
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-14",
+      "errors": 0,
+      "average": 3.2857142857142856
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-15",
+      "errors": 0,
+      "average": 1.4285714285714286
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-16",
+      "errors": 2,
+      "average": 0.5714285714285714
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-17",
+      "errors": 0,
+      "average": 0.5714285714285714
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-18",
+      "errors": 0,
+      "average": 0.5714285714285714
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-19",
+      "errors": 5,
+      "average": 1.2857142857142856
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-20",
+      "errors": 1,
+      "average": 1.1428571428571428
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-21",
+      "errors": 3,
+      "average": 1.5714285714285716
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-22",
+      "errors": 0,
+      "average": 1.5714285714285716
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-23",
+      "errors": 1,
+      "average": 1.4285714285714286
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-24",
+      "errors": 0,
+      "average": 1.4285714285714286
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-25",
+      "errors": 0,
+      "average": 1.4285714285714286
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-26",
+      "errors": 0,
+      "average": 0.7142857142857142
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-27",
+      "errors": 0,
+      "average": 0.5714285714285714
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-28",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-29",
+      "errors": 3,
+      "average": 0.5714285714285714
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-30",
+      "errors": 0,
+      "average": 0.42857142857142855
+    },
+    {
+      "model": "CS145",
+      "date": "2026-10-31",
+      "errors": 0,
+      "average": 0.42857142857142855
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-01",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-02",
+      "errors": 3,
+      "average": 1.5
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-03",
+      "errors": 23,
+      "average": 8.666666666666666
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-04",
+      "errors": 0,
+      "average": 6.5
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-05",
+      "errors": 0,
+      "average": 5.2
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-06",
+      "errors": 3,
+      "average": 4.833333333333333
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-07",
+      "errors": 4,
+      "average": 4.714285714285714
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-08",
+      "errors": 7,
+      "average": 5.714285714285714
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-09",
+      "errors": 1,
+      "average": 5.428571428571429
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-10",
+      "errors": 0,
+      "average": 2.142857142857143
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-11",
+      "errors": 0,
+      "average": 2.142857142857143
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-12",
+      "errors": 0,
+      "average": 2.142857142857143
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-13",
+      "errors": 0,
+      "average": 1.7142857142857142
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-14",
+      "errors": 0,
+      "average": 1.1428571428571428
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-15",
+      "errors": 1,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-16",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-17",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-18",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-19",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-20",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-21",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-22",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-23",
+      "errors": 1,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-24",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-25",
+      "errors": 3,
+      "average": 0.5714285714285714
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-26",
+      "errors": 0,
+      "average": 0.5714285714285714
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-27",
+      "errors": 0,
+      "average": 0.5714285714285714
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-28",
+      "errors": 10,
+      "average": 2
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-29",
+      "errors": 5,
+      "average": 2.714285714285714
+    },
+    {
+      "model": "CS133",
+      "date": "2026-04-30",
+      "errors": 4,
+      "average": 3.142857142857143
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-01",
+      "errors": 0,
+      "average": 3.142857142857143
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-02",
+      "errors": 0,
+      "average": 2.714285714285714
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-03",
+      "errors": 0,
+      "average": 2.714285714285714
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-04",
+      "errors": 2,
+      "average": 3
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-05",
+      "errors": 2,
+      "average": 1.8571428571428572
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-06",
+      "errors": 0,
+      "average": 1.1428571428571428
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-07",
+      "errors": 0,
+      "average": 0.5714285714285714
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-08",
+      "errors": 0,
+      "average": 0.5714285714285714
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-09",
+      "errors": 0,
+      "average": 0.5714285714285714
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-10",
+      "errors": 0,
+      "average": 0.5714285714285714
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-11",
+      "errors": 0,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-12",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-13",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-14",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-15",
+      "errors": 2,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-16",
+      "errors": 0,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-17",
+      "errors": 0,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-18",
+      "errors": 0,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-19",
+      "errors": 0,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-20",
+      "errors": 0,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-21",
+      "errors": 0,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-22",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-23",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-24",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-25",
+      "errors": 2,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-26",
+      "errors": 0,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-27",
+      "errors": 0,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-28",
+      "errors": 0,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-29",
+      "errors": 0,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-30",
+      "errors": 0,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-05-31",
+      "errors": 0,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-01",
+      "errors": 1,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-02",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-03",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-04",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-05",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-06",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-07",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-08",
+      "errors": 5,
+      "average": 0.7142857142857143
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-09",
+      "errors": 6,
+      "average": 1.5714285714285716
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-10",
+      "errors": 2,
+      "average": 1.8571428571428572
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-11",
+      "errors": 0,
+      "average": 1.8571428571428572
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-12",
+      "errors": 0,
+      "average": 1.8571428571428572
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-13",
+      "errors": 0,
+      "average": 1.8571428571428572
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-14",
+      "errors": 0,
+      "average": 1.8571428571428572
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-15",
+      "errors": 0,
+      "average": 1.1428571428571428
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-16",
+      "errors": 0,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-17",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-18",
+      "errors": 1,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-19",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-20",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-21",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-22",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-23",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-24",
+      "errors": 1,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-25",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-26",
+      "errors": 6,
+      "average": 1
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-27",
+      "errors": 2,
+      "average": 1.2857142857142856
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-28",
+      "errors": 0,
+      "average": 1.2857142857142856
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-29",
+      "errors": 0,
+      "average": 1.2857142857142856
+    },
+    {
+      "model": "CS133",
+      "date": "2026-06-30",
+      "errors": 6,
+      "average": 2.142857142857143
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-01",
+      "errors": 6,
+      "average": 2.8571428571428568
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-02",
+      "errors": 13,
+      "average": 4.714285714285714
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-03",
+      "errors": 1,
+      "average": 4
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-04",
+      "errors": 1,
+      "average": 3.8571428571428577
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-05",
+      "errors": 0,
+      "average": 3.8571428571428577
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-06",
+      "errors": 2,
+      "average": 4.142857142857143
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-07",
+      "errors": 0,
+      "average": 3.2857142857142856
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-08",
+      "errors": 1,
+      "average": 2.571428571428571
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-09",
+      "errors": 0,
+      "average": 0.7142857142857142
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-10",
+      "errors": 0,
+      "average": 0.5714285714285714
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-11",
+      "errors": 0,
+      "average": 0.42857142857142855
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-12",
+      "errors": 0,
+      "average": 0.42857142857142855
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-13",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-14",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-15",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-16",
+      "errors": 1,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-17",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-18",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-19",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-20",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-21",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-22",
+      "errors": 8,
+      "average": 1.2857142857142856
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-23",
+      "errors": 9,
+      "average": 2.4285714285714284
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-24",
+      "errors": 19,
+      "average": 5.142857142857142
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-25",
+      "errors": 11,
+      "average": 6.7142857142857135
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-26",
+      "errors": 0,
+      "average": 6.7142857142857135
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-27",
+      "errors": 15,
+      "average": 8.857142857142858
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-28",
+      "errors": 5,
+      "average": 9.571428571428571
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-29",
+      "errors": 1,
+      "average": 8.571428571428571
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-30",
+      "errors": 0,
+      "average": 7.285714285714286
+    },
+    {
+      "model": "CS133",
+      "date": "2026-07-31",
+      "errors": 0,
+      "average": 4.571428571428571
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-01",
+      "errors": 0,
+      "average": 3
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-02",
+      "errors": 0,
+      "average": 3
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-03",
+      "errors": 0,
+      "average": 0.8571428571428571
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-04",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-05",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-06",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-07",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-08",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-09",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-10",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-11",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-12",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-13",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-14",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-15",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-16",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-17",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-18",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-19",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-20",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-21",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-22",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-23",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-24",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-25",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-26",
+      "errors": 3,
+      "average": 0.42857142857142855
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-27",
+      "errors": 10,
+      "average": 1.8571428571428572
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-28",
+      "errors": 5,
+      "average": 2.571428571428571
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-29",
+      "errors": 4,
+      "average": 3.142857142857143
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-30",
+      "errors": 0,
+      "average": 3.142857142857143
+    },
+    {
+      "model": "CS133",
+      "date": "2026-08-31",
+      "errors": 0,
+      "average": 3.142857142857143
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-01",
+      "errors": 0,
+      "average": 3.142857142857143
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-02",
+      "errors": 1,
+      "average": 2.857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-03",
+      "errors": 0,
+      "average": 1.4285714285714284
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-04",
+      "errors": 10,
+      "average": 2.142857142857143
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-05",
+      "errors": 0,
+      "average": 1.5714285714285714
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-06",
+      "errors": 0,
+      "average": 1.5714285714285714
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-07",
+      "errors": 0,
+      "average": 1.5714285714285714
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-08",
+      "errors": 0,
+      "average": 1.5714285714285714
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-09",
+      "errors": 0,
+      "average": 1.4285714285714286
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-10",
+      "errors": 0,
+      "average": 1.4285714285714286
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-11",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-12",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-13",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-14",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-15",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-16",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-17",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-18",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-19",
+      "errors": 3,
+      "average": 0.42857142857142855
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-20",
+      "errors": 0,
+      "average": 0.42857142857142855
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-21",
+      "errors": 3,
+      "average": 0.8571428571428572
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-22",
+      "errors": 1,
+      "average": 1
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-23",
+      "errors": 0,
+      "average": 1
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-24",
+      "errors": 0,
+      "average": 1
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-25",
+      "errors": 0,
+      "average": 1
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-26",
+      "errors": 2,
+      "average": 0.8571428571428571
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-27",
+      "errors": 0,
+      "average": 0.8571428571428571
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-28",
+      "errors": 0,
+      "average": 0.42857142857142855
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-29",
+      "errors": 0,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-09-30",
+      "errors": 4,
+      "average": 0.8571428571428571
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-01",
+      "errors": 0,
+      "average": 0.8571428571428571
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-02",
+      "errors": 8,
+      "average": 2
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-03",
+      "errors": 0,
+      "average": 1.7142857142857144
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-04",
+      "errors": 0,
+      "average": 1.7142857142857144
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-05",
+      "errors": 2,
+      "average": 2
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-06",
+      "errors": 0,
+      "average": 2
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-07",
+      "errors": 0,
+      "average": 1.4285714285714286
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-08",
+      "errors": 0,
+      "average": 1.4285714285714286
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-09",
+      "errors": 1,
+      "average": 0.42857142857142855
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-10",
+      "errors": 0,
+      "average": 0.42857142857142855
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-11",
+      "errors": 0,
+      "average": 0.42857142857142855
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-12",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-13",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-14",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-15",
+      "errors": 0,
+      "average": 0.14285714285714285
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-16",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-17",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-18",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-19",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-20",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-21",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-22",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-23",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-24",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-25",
+      "errors": 0,
+      "average": 0
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-26",
+      "errors": 2,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-27",
+      "errors": 0,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-28",
+      "errors": 0,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-29",
+      "errors": 0,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-30",
+      "errors": 0,
+      "average": 0.2857142857142857
+    },
+    {
+      "model": "CS133",
+      "date": "2026-10-31",
+      "errors": 1,
+      "average": 0.42857142857142855
+    }
+  ]
+}
