@@ -11,7 +11,9 @@ async function uploadFile(){
   const result=await response.json();
   if(!response.ok)throw new Error(result.detail||'Ошибка загрузки');
   status.textContent='Документ успешно загружен: '+file.name;
-  loadDocuments();
+  await loadDocuments();
+  await loadComparisonDocuments();
+  await wpRefreshReports();
  }catch(error){status.textContent='Ошибка: '+error.message;}
 }
 async function loadDocuments(){
@@ -21,6 +23,7 @@ async function loadDocuments(){
   if(!response.ok)throw new Error('Не удалось получить список');
   const data=await response.json();
   const items=Array.isArray(data)?data:(data.documents||[]);
+  document.dispatchEvent(new Event("workspace-documents-changed"));
   box.innerHTML='<h3>Загруженные документы</h3>';
   if(!items.length){box.innerHTML+='<p>Документов пока нет.</p>';return;}
   items.forEach(item=>{
@@ -231,8 +234,16 @@ categories.forEach(category=>{
 });
 
 if(dates.length){
- fromInput.value=dates[0];
- toInput.value=dates[dates.length-1];
+ const minDate=dates[0];
+ const maxDate=dates[dates.length-1];
+
+ fromInput.min=minDate;
+ fromInput.max=maxDate;
+ toInput.min=minDate;
+ toInput.max=maxDate;
+
+ fromInput.value=minDate;
+ toInput.value=maxDate;
 }
 
 function renderTrendCards(){
@@ -271,8 +282,36 @@ function renderTrendCards(){
 }
 
 categorySelect.addEventListener('change',renderTrendCards);
-fromInput.addEventListener('change',renderTrendCards);
-toInput.addEventListener('change',renderTrendCards);
+function updateTrendPeriod(changed){
+ const minDate=dates[0];
+ const maxDate=dates[dates.length-1];
+
+ if(!minDate || !maxDate)return;
+
+ for(const input of [fromInput,toInput]){
+  if(input.value && input.value<minDate)input.value=minDate;
+  if(input.value && input.value>maxDate)input.value=maxDate;
+ }
+
+ if(fromInput.value && toInput.value &&
+    fromInput.value>toInput.value){
+  if(changed===fromInput){
+   toInput.value=fromInput.value;
+  }else{
+   fromInput.value=toInput.value;
+  }
+ }
+
+ renderTrendCards();
+}
+
+fromInput.addEventListener('change',()=>{
+ updateTrendPeriod(fromInput);
+});
+
+toInput.addEventListener('change',()=>{
+ updateTrendPeriod(toInput);
+});
 renderTrendCards();
 
 const modeBar=document.createElement('div');

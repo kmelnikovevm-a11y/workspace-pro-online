@@ -166,6 +166,62 @@ footer{text-align:center;color:#8a94a5;padding:35px;font-size:12px}
 </section>
 
 
+
+<section class="upload" id="modelAnalyticsPanel">
+<h2>Аналитика по моделям CS145 / CS133</h2>
+
+<label for="modelDocument">
+Excel
+</label>
+
+<select id="modelDocument"
+style="display:block;width:100%;padding:12px;margin:12px 0">
+</select>
+
+<button id="modelAnalyzeButton" type="button" disabled>
+Открыть аналитику
+</button>
+
+<div style="display:flex;flex-wrap:wrap;gap:15px;margin-top:20px">
+
+<label>
+Модель:
+<select id="modelFilter" disabled>
+<option value="ALL">Все модели</option>
+<option value="CS145">CS145</option>
+<option value="CS133">CS133</option>
+</select>
+</label>
+
+<label>
+Блок:
+<select id="modelCategory" disabled>
+<option value="">Все</option>
+</select>
+</label>
+
+<label>
+С:
+<input type="date" id="modelFrom" disabled>
+</label>
+
+<label>
+По:
+<input type="date" id="modelTo" disabled>
+</label>
+
+<button id="modelResetButton" type="button" disabled>
+Сбросить
+</button>
+
+</div>
+
+<p id="modelStatus" role="status"></p>
+
+<div id="modelResults" style="overflow-x:auto"></div>
+
+</section>
+
 <section class="upload" id="publicationPanel">
 <h2>Подготовка публикации</h2>
 <p style="color:#69758a">
@@ -189,7 +245,7 @@ style="display:block;width:100%;padding:12px;margin:12px 0">
 <p id="publicationStatus" role="status"></p>
 <div id="publicationPreview" style="overflow-x:auto"></div>
 <label>
-<input type="checkbox" id="publicationApproved">
+<input type="checkbox" id="publicationApproved" disabled>
 Данные проверены и разрешены к публикации
 </label>
 <div>
@@ -202,10 +258,17 @@ style="display:block;width:100%;padding:12px;margin:12px 0">
 </main>
 <footer>WORKSPACE PRO · Локальная версия платформы</footer>
 <script src="./xlsx.full.min.js"></script>
-<script src="./workspace-engine.js"></script>
+<script src="./workspace-engine.js?v=20261203101649"></script>
 <script src="./workspace-comparison.js"></script>
+<script src="./workspace-models.js?v=20261203105434"></script>
 <script src="./workspace-app.js"></script>
-<script src="./workspace-publication.js"></script>
+<script src="./workspace-model-charts.js?v=20261203111835"></script>
+<script src="./workspace-model-tables.js?v=20261203112515"></script>
+<script src="./workspace-model-ui.js?v=20261203112515"></script>
+<script src="./workspace-publication-v2.js?v=20261203135942"></script>
+<script src="./workspace-publication-validator-v2.js?v=20261203135942"></script>
+<script src="./workspace-publication-view-v2.js?v=20261203135942"></script>
+<script src="./workspace-publication.js?v=20261203142425"></script>
 </body>
 </html>
 

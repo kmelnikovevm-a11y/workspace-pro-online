@@ -36,7 +36,7 @@ const WorkspaceEngine = (() => {
 
         const workbook = XLSX.read(buffer, {
             type: "array",
-            cellDates: true,
+            cellDates: false,
             cellHTML: false
         });
 
@@ -74,10 +74,11 @@ const WorkspaceEngine = (() => {
 
         return XLSX.read(await item.file.arrayBuffer(), {
             type: "array",
-            cellDates: true,
+            cellDates: false,
             cellHTML: false
         });
     }
+
 
     function readSheet(workbook, name) {
 
@@ -85,15 +86,54 @@ const WorkspaceEngine = (() => {
 
         if (!sheet) return [];
 
+        const date1904 =
+            !!workbook.Workbook?.WBProps?.date1904;
+
+        function normalizeValue(key, value) {
+
+            const column = key.trim();
+
+            if (
+                column !== "\u0414\u0430\u0442\u0430" ||
+                typeof value !== "number"
+            ) {
+                return value;
+            }
+
+            const date = XLSX.SSF.parse_date_code(
+                value,
+                {date1904: date1904}
+            );
+
+            if (!date) {
+                throw new Error("Invalid Excel date.");
+            }
+
+            const result = [
+                String(date.y).padStart(4, "0"),
+                String(date.m).padStart(2, "0"),
+                String(date.d).padStart(2, "0")
+            ].join("-");
+
+            const check = new Date(result + "T00:00:00Z");
+
+            if (
+                !Number.isFinite(check.getTime()) ||
+                check.toISOString().slice(0, 10) !== result
+            ) {
+                throw new Error("Invalid calendar date.");
+            }
+
+            return result;
+        }
+
         return XLSX.utils.sheet_to_json(sheet, {
             defval: null,
             raw: true
         }).map(row => Object.fromEntries(
-            Object.entries(row).map(([key,value]) => [
+            Object.entries(row).map(([key, value]) => [
                 key.trim(),
-                value instanceof Date
-                    ? value.toISOString()
-                    : value
+                normalizeValue(key, value)
             ])
         ));
     }

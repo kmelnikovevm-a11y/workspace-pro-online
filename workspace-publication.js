@@ -125,234 +125,9 @@ const WorkspacePublication = (() => {
 
 
 
-// PUBLICATION_UI_V1
 
-(() => {
-
-    const select = document.getElementById("publicationDocument");
-    const status = document.getElementById("publicationStatus");
-    const preview = document.getElementById("publicationPreview");
-    const approved = document.getElementById("publicationApproved");
-    const download = document.getElementById("publicationDownloadButton");
-    const prepare = document.getElementById("publicationPrepareButton");
-
-    let snapshot = null;
-    let revision = 0;
-
-    function reset() {
-        revision++;
-        snapshot = null;
-        approved.checked = false;
-        download.disabled = true;
-        preview.replaceChildren();
-        status.textContent = "";
-    }
-
-    function refreshDocuments() {
-
-        reset();
-
-        const previous = select.value;
-        const documents = WorkspaceEngine.listDocuments();
-
-        select.replaceChildren();
-
-        for (const item of documents) {
-
-            const option = document.createElement("option");
-
-            option.value = item.id;
-            option.textContent = item.original_name;
-
-            select.appendChild(option);
-        }
-
-        if (documents.some(item => item.id === previous)) {
-            select.value = previous;
-        }
-
-        prepare.disabled = !documents.length;
-
-        status.textContent = documents.length
-            ? "Документов: " + documents.length
-            : "Загрузите Excel-файл.";
-    }
-
-    async function prepareStatistics() {
-
-        reset();
-
-        const current = revision;
-        const id = select.value;
-
-        if (!id) return;
-
-        prepare.disabled = true;
-        status.textContent = "Подготовка статистики...";
-
-        try {
-
-            const result = await WorkspacePublication.prepare(id);
-
-            if (current !== revision) return;
-
-            if (!WorkspaceEngine.listDocuments().some(
-                item => item.id === id
-            )) {
-                throw new Error("Document was deleted.");
-            }
-
-            snapshot = result;
-
-            const title = document.createElement("h3");
-            title.textContent = "Предпросмотр публикации";
-
-            const info = document.createElement("p");
-
-            info.textContent =
-                "Строк TOP: " + result.statistics.length +
-                " | Дней: " + result.trend.length;
-
-            const json = document.createElement("pre");
-
-            json.style.cssText =
-                "background:#f3f5f9;padding:16px;" +
-                "border-radius:8px;max-height:350px;" +
-                "overflow:auto;font-size:12px";
-
-            json.textContent = JSON.stringify(result, null, 2);
-
-            preview.append(title, info, json);
-
-            status.textContent =
-                "Готово к проверке. Данные не опубликованы.";
-
-        } catch (error) {
-
-            if (current === revision) {
-                status.textContent = error.message;
-            }
-
-        } finally {
-
-            prepare.disabled = !select.value;
-        }
-    }
-
-    approved.addEventListener("change", () => {
-        download.disabled = !snapshot || !approved.checked;
-    });
-
-    select.addEventListener("change", reset);
-
-    download.addEventListener("click", () => {
-
-        if (!snapshot || !approved.checked) return;
-
-        if (!WorkspaceEngine.listDocuments().some(
-            item => item.id === select.value
-        )) {
-            reset();
-            status.textContent = "Document was deleted.";
-            return;
-        }
-
-        const blob = new Blob(
-            [JSON.stringify(snapshot, null, 2)],
-            {type: "application/json;charset=utf-8"}
-        );
-
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-
-        link.href = url;
-        link.download = "published-statistics.json";
-
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-
-        setTimeout(() => URL.revokeObjectURL(url), 30000);
-
-        status.textContent =
-            "JSON скачан. Данные не опубликованы.";
-    });
-
-    document.getElementById("publicationRefreshButton")
-        .addEventListener("click", refreshDocuments);
-
-    prepare.addEventListener("click", prepareStatistics);
-
-    refreshDocuments();
-
-})();
-
-
-
-// SHARED_STATISTICS_UI_V1
-
-(() => {
-
-    const status = document.getElementById("sharedStatus");
-    const results = document.getElementById("sharedResults");
-    const refresh = document.getElementById("sharedRefreshButton");
-
+const WorkspaceStatisticsView = (() => {
     const stages = ["INI", "EOL", "QUIT"];
-
-    function validCount(value) {
-        return Number.isSafeInteger(value) && value >= 0;
-    }
-
-    function validDate(value) {
-        if (typeof value !== "string" ||
-            !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-
-        const date = new Date(value + "T00:00:00Z");
-
-        return Number.isFinite(date.getTime()) &&
-            date.toISOString().slice(0, 10) === value;
-    }
-
-    function validate(data) {
-
-        if (!data || data.schema_version !== 1 ||
-            !Array.isArray(data.statistics) ||
-            !Array.isArray(data.trend) ||
-            typeof data.prepared_at !== "string" ||
-            !Number.isFinite(Date.parse(data.prepared_at))) {
-            throw new Error("Invalid statistics file.");
-        }
-
-        if (data.statistics.length > 10000 ||
-            data.trend.length > 10000) {
-            throw new Error("Statistics limit exceeded.");
-        }
-
-        for (const row of data.statistics) {
-            if (!row ||
-                !stages.includes(row.stage) ||
-                ![1, 2, 3].includes(row.rank) ||
-                !validCount(row.errors)) {
-                throw new Error("Invalid TOP statistics.");
-            }
-        }
-
-        const dates = new Set();
-
-        for (const row of data.trend) {
-            if (!row ||
-                !validDate(row.date) ||
-                !validCount(row.errors) ||
-                dates.has(row.date)) {
-                throw new Error("Invalid trend data.");
-            }
-
-            dates.add(row.date);
-        }
-
-        return data;
-    }
-
     function element(tag, text, parent) {
 
         const node = document.createElement(tag);
@@ -364,13 +139,15 @@ const WorkspacePublication = (() => {
         return node;
     }
 
-    function render(data) {
+    function render(data, results, isPreview = false) {
 
         results.replaceChildren();
 
         const notice = element(
             "p",
-            data.demo === true
+            isPreview
+                ? "\u041f\u0440\u0435\u0434\u043f\u0440\u043e\u0441\u043c\u043e\u0442\u0440: \u0434\u0430\u043d\u043d\u044b\u0435 \u043d\u0435 \u043e\u043f\u0443\u0431\u043b\u0438\u043a\u043e\u0432\u0430\u043d\u044b"
+                : data.demo === true
                 ? "\u0414\u0435\u043c\u043e\u043d\u0441\u0442\u0440\u0430\u0446\u0438\u043e\u043d\u043d\u044b\u0435 \u0434\u0430\u043d\u043d\u044b\u0435"
                 : "\u041e\u043f\u0443\u0431\u043b\u0438\u043a\u043e\u0432\u0430\u043d\u043d\u044b\u0435 \u0434\u0430\u043d\u043d\u044b\u0435",
             results
@@ -382,6 +159,29 @@ const WorkspacePublication = (() => {
             "p",
             "Подготовлено: " +
             new Date(data.prepared_at).toLocaleString("ru-RU"),
+            results
+        );
+
+
+        const dates = data.trend.map(row => row.date).sort();
+
+        const formatDate = value =>
+            value.split("-").reverse().join(".");
+
+        element(
+            "p",
+            dates.length
+                ? "\u041f\u0435\u0440\u0438\u043e\u0434: " +
+                  formatDate(dates[0]) + " - " +
+                  formatDate(dates[dates.length - 1])
+                : "\u041f\u0435\u0440\u0438\u043e\u0434: -",
+            results
+        );
+
+        element(
+            "p",
+            "TOP: " + data.statistics.length +
+            " | \u0414\u043d\u0435\u0439: " + dates.length,
             results
         );
 
@@ -583,6 +383,322 @@ const WorkspacePublication = (() => {
         );
     }
 
+
+    return Object.freeze({render});
+})();
+
+
+const WorkspacePublicationRouter = (() => {
+
+    async function prepare(id) {
+
+        const workbook =
+            await WorkspaceEngine.readWorkbook(id);
+
+        if (!Array.isArray(workbook.SheetNames)) {
+            throw new Error("Invalid workbook structure");
+        }
+
+        const names = workbook.SheetNames.map(
+            name => String(name).trim().toLowerCase()
+        );
+
+        const modelSheets = [
+            "statistics cs145",
+            "statistics cs133",
+            "trend cs145",
+            "trend cs133"
+        ];
+
+        const hasModelData = names.some(
+            name => modelSheets.includes(name)
+        );
+
+        if (hasModelData) {
+
+            const result =
+                await WorkspacePublicationV2.prepare(id);
+
+            return WorkspacePublicationValidatorV2
+                .validate(result);
+        }
+
+        return WorkspacePublication.prepare(id);
+    }
+
+    function render(data, parent, isPreview = false) {
+
+        if (data.schema_version === 2) {
+
+            WorkspacePublicationViewV2.render(
+                WorkspacePublicationValidatorV2.validate(data),
+                parent,
+                isPreview
+            );
+
+            return;
+        }
+
+        if (data.schema_version === 1) {
+
+            WorkspaceStatisticsView.render(
+                data,
+                parent,
+                isPreview
+            );
+
+            return;
+        }
+
+        throw new Error("Unsupported publication format");
+    }
+
+    return Object.freeze({
+        prepare,
+        render
+    });
+
+})();
+
+// PUBLICATION_UI_V1
+
+(() => {
+
+    const select = document.getElementById("publicationDocument");
+    const status = document.getElementById("publicationStatus");
+    const preview = document.getElementById("publicationPreview");
+    const approved = document.getElementById("publicationApproved");
+    const download = document.getElementById("publicationDownloadButton");
+    const prepare = document.getElementById("publicationPrepareButton");
+
+    let snapshot = null;
+    let snapshotId = null;
+    let preparing = false;
+    let revision = 0;
+
+    function reset() {
+        revision++;
+        snapshot = null;
+        snapshotId = null;
+        preparing = false;
+        approved.checked = false;
+        approved.disabled = true;
+        download.disabled = true;
+        preview.replaceChildren();
+        status.textContent = "";
+    }
+
+    function refreshDocuments() {
+
+        const previous = select.value;
+        const documents = WorkspaceEngine.listDocuments();
+
+        const preserve = !!previous &&
+            documents.some(item => item.id === previous);
+
+        if (!preserve) reset();
+
+        select.replaceChildren();
+
+        for (const item of documents) {
+
+            const option = document.createElement("option");
+
+            option.value = item.id;
+            option.textContent = item.original_name;
+
+            select.appendChild(option);
+        }
+
+        if (documents.some(item => item.id === previous)) {
+            select.value = previous;
+        }
+
+        prepare.disabled = preparing || !select.value;
+
+        if (preserve && (snapshot || preparing)) {
+            return;
+        }
+
+        status.textContent = documents.length
+            ? "Документов: " + documents.length
+            : "Загрузите Excel-файл.";
+    }
+
+    async function prepareStatistics() {
+
+        reset();
+
+        const current = revision;
+        const id = select.value;
+
+        if (!id) return;
+
+        preparing = true;
+        prepare.disabled = true;
+        status.textContent = "Подготовка статистики...";
+
+        try {
+
+            const result = await WorkspacePublicationRouter.prepare(id);
+
+            if (current !== revision) return;
+
+            if (!WorkspaceEngine.listDocuments().some(
+                item => item.id === id
+            )) {
+                throw new Error("Document was deleted.");
+            }
+
+            
+
+            WorkspacePublicationRouter.render(result, preview, true);
+            snapshot = result;
+            snapshotId = id;
+            approved.disabled = false;
+
+            status.textContent =
+                "Готово к проверке. Данные не опубликованы.";
+
+        } catch (error) {
+
+            if (current === revision) {
+                status.textContent = error.message;
+            }
+
+        } finally {
+            if (current === revision) {
+                preparing = false;
+                prepare.disabled = !select.value;
+            }
+        }
+    }
+
+    approved.addEventListener("change", () => {
+        download.disabled =
+            !snapshot ||
+            snapshotId !== select.value ||
+            !approved.checked;
+    });
+
+    select.addEventListener("change", () => {
+        reset();
+        prepare.disabled = !select.value;
+    });
+
+    download.addEventListener("click", () => {
+
+        if (
+            !snapshot ||
+            snapshotId !== select.value ||
+            !approved.checked
+        ) return;
+
+        if (!WorkspaceEngine.listDocuments().some(
+            item => item.id === select.value
+        )) {
+            reset();
+            status.textContent = "Document was deleted.";
+            return;
+        }
+
+        const blob = new Blob(
+            [JSON.stringify(snapshot, null, 2)],
+            {type: "application/json;charset=utf-8"}
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "published-statistics.json";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+
+        status.textContent =
+            "JSON скачан. Данные не опубликованы.";
+    });
+
+    document.getElementById("publicationRefreshButton")
+        .addEventListener("click", refreshDocuments);
+
+    prepare.addEventListener("click", prepareStatistics);
+    document.addEventListener("workspace-documents-changed", refreshDocuments);
+
+    refreshDocuments();
+
+})();
+
+
+
+// SHARED_STATISTICS_UI_V1
+
+(() => {
+
+    const status = document.getElementById("sharedStatus");
+    const results = document.getElementById("sharedResults");
+    const refresh = document.getElementById("sharedRefreshButton");
+
+    const stages = ["INI", "EOL", "QUIT"];
+
+    function validCount(value) {
+        return Number.isSafeInteger(value) && value >= 0;
+    }
+
+    function validDate(value) {
+        if (typeof value !== "string" ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+
+        const date = new Date(value + "T00:00:00Z");
+
+        return Number.isFinite(date.getTime()) &&
+            date.toISOString().slice(0, 10) === value;
+    }
+
+    function validate(data) {
+
+        if (!data || data.schema_version !== 1 ||
+            !Array.isArray(data.statistics) ||
+            !Array.isArray(data.trend) ||
+            typeof data.prepared_at !== "string" ||
+            !Number.isFinite(Date.parse(data.prepared_at))) {
+            throw new Error("Invalid statistics file.");
+        }
+
+        if (data.statistics.length > 10000 ||
+            data.trend.length > 10000) {
+            throw new Error("Statistics limit exceeded.");
+        }
+
+        for (const row of data.statistics) {
+            if (!row ||
+                !stages.includes(row.stage) ||
+                ![1, 2, 3].includes(row.rank) ||
+                !validCount(row.errors)) {
+                throw new Error("Invalid TOP statistics.");
+            }
+        }
+
+        const dates = new Set();
+
+        for (const row of data.trend) {
+            if (!row ||
+                !validDate(row.date) ||
+                !validCount(row.errors) ||
+                dates.has(row.date)) {
+                throw new Error("Invalid trend data.");
+            }
+
+            dates.add(row.date);
+        }
+
+        return data;
+    }
+
     async function loadSharedStatistics() {
 
         refresh.disabled = true;
@@ -611,7 +727,22 @@ const WorkspacePublication = (() => {
                 throw new Error("Statistics file too large.");
             }
 
-            render(validate(JSON.parse(text)));
+            const parsed = JSON.parse(text);
+
+            if (parsed && parsed.schema_version === 2) {
+
+                WorkspacePublicationRouter.render(
+                    parsed,
+                    results
+                );
+
+            } else {
+
+                WorkspacePublicationRouter.render(
+                    validate(parsed),
+                    results
+                );
+            }
 
             status.textContent = "Статистика загружена.";
 

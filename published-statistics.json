@@ -1,82 +1,201 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
+  "prepared_at": "2026-12-03T11:29:28.085970+00:00",
   "demo": true,
-  "prepared_at": "2026-12-03T05:43:44.384410+00:00",
   "statistics": [
     {
+      "model": "CS145",
       "stage": "INI",
       "rank": 1,
-      "errors": 25
+      "errors": 27
     },
     {
+      "model": "CS145",
       "stage": "INI",
       "rank": 2,
-      "errors": 17
+      "errors": 24
     },
     {
+      "model": "CS145",
       "stage": "INI",
       "rank": 3,
-      "errors": 10
-    },
-    {
-      "stage": "EOL",
-      "rank": 1,
-      "errors": 32
-    },
-    {
-      "stage": "EOL",
-      "rank": 2,
       "errors": 21
     },
     {
+      "model": "CS145",
+      "stage": "EOL",
+      "rank": 1,
+      "errors": 22
+    },
+    {
+      "model": "CS145",
+      "stage": "EOL",
+      "rank": 2,
+      "errors": 19
+    },
+    {
+      "model": "CS145",
       "stage": "EOL",
       "rank": 3,
+      "errors": 16
+    },
+    {
+      "model": "CS145",
+      "stage": "QUIT",
+      "rank": 1,
+      "errors": 17
+    },
+    {
+      "model": "CS145",
+      "stage": "QUIT",
+      "rank": 2,
       "errors": 14
     },
     {
-      "stage": "QUIT",
-      "rank": 1,
-      "errors": 8
-    },
-    {
-      "stage": "QUIT",
-      "rank": 2,
-      "errors": 5
-    },
-    {
+      "model": "CS145",
       "stage": "QUIT",
       "rank": 3,
-      "errors": 2
+      "errors": 11
+    },
+    {
+      "model": "CS133",
+      "stage": "INI",
+      "rank": 1,
+      "errors": 17
+    },
+    {
+      "model": "CS133",
+      "stage": "INI",
+      "rank": 2,
+      "errors": 14
+    },
+    {
+      "model": "CS133",
+      "stage": "INI",
+      "rank": 3,
+      "errors": 11
+    },
+    {
+      "model": "CS133",
+      "stage": "EOL",
+      "rank": 1,
+      "errors": 12
+    },
+    {
+      "model": "CS133",
+      "stage": "EOL",
+      "rank": 2,
+      "errors": 9
+    },
+    {
+      "model": "CS133",
+      "stage": "EOL",
+      "rank": 3,
+      "errors": 6
+    },
+    {
+      "model": "CS133",
+      "stage": "QUIT",
+      "rank": 1,
+      "errors": 7
+    },
+    {
+      "model": "CS133",
+      "stage": "QUIT",
+      "rank": 2,
+      "errors": 4
+    },
+    {
+      "model": "CS133",
+      "stage": "QUIT",
+      "rank": 3,
+      "errors": 1
     }
   ],
   "trend": [
     {
+      "model": "CS145",
       "date": "2026-11-25",
-      "errors": 32
+      "errors": 30,
+      "average": 30
     },
     {
+      "model": "CS145",
       "date": "2026-11-26",
-      "errors": 28
+      "errors": 28,
+      "average": 29
     },
     {
+      "model": "CS145",
       "date": "2026-11-27",
-      "errors": 35
+      "errors": 26,
+      "average": 28
     },
     {
+      "model": "CS145",
       "date": "2026-11-28",
-      "errors": 22
+      "errors": 24,
+      "average": 27
     },
     {
+      "model": "CS145",
       "date": "2026-11-29",
-      "errors": 26
+      "errors": 22,
+      "average": 26
     },
     {
+      "model": "CS145",
       "date": "2026-11-30",
-      "errors": 18
+      "errors": 20,
+      "average": 25
     },
     {
+      "model": "CS145",
       "date": "2026-12-01",
-      "errors": 15
+      "errors": 18,
+      "average": 24
+    },
+    {
+      "model": "CS133",
+      "date": "2026-11-25",
+      "errors": 20,
+      "average": 20
+    },
+    {
+      "model": "CS133",
+      "date": "2026-11-26",
+      "errors": 18,
+      "average": 19
+    },
+    {
+      "model": "CS133",
+      "date": "2026-11-27",
+      "errors": 16,
+      "average": 18
+    },
+    {
+      "model": "CS133",
+      "date": "2026-11-28",
+      "errors": 14,
+      "average": 17
+    },
+    {
+      "model": "CS133",
+      "date": "2026-11-29",
+      "errors": 12,
+      "average": 16
+    },
+    {
+      "model": "CS133",
+      "date": "2026-11-30",
+      "errors": 10,
+      "average": 15
+    },
+    {
+      "model": "CS133",
+      "date": "2026-12-01",
+      "errors": 8,
+      "average": 14
     }
   ]
 }
