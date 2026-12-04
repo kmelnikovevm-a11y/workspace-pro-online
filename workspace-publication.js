@@ -1,4 +1,4 @@
-
+﻿
 "use strict";
 
 const WorkspacePublication = (() => {
@@ -586,41 +586,82 @@ const WorkspacePublicationRouter = (() => {
         prepare.disabled = !select.value;
     });
 
-    download.addEventListener("click", () => {
-
-        if (
-            !snapshot ||
+    download.addEventListener("click", async () => {
+        if (!snapshot ||
             snapshotId !== select.value ||
-            !approved.checked
-        ) return;
+            !approved.checked) return;
 
         if (!WorkspaceEngine.listDocuments().some(
             item => item.id === select.value
         )) {
             reset();
-            status.textContent = "Document was deleted.";
             return;
         }
 
-        const blob = new Blob(
-            [JSON.stringify(snapshot, null, 2)],
-            {type: "application/json;charset=utf-8"}
-        );
+        const data = snapshot;
+        download.disabled = true;
 
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
+        try {
+            if (!WorkspaceCloud.isLoggedIn()) {
+                const email = prompt("Введите email администратора");
+                if (!email) return;
 
-        link.href = url;
-        link.download = "published-statistics.json";
+                const dialog = document.createElement("dialog");
+                const input = document.createElement("input");
+                input.type = "password";
+                input.placeholder = "Пароль администратора";
+                input.autocomplete = "current-password";
 
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
+                const form = document.createElement("form");
+                form.method = "dialog";
 
-        setTimeout(() => URL.revokeObjectURL(url), 30000);
+                const submit = document.createElement("button");
+                submit.textContent = "Войти";
+                submit.value = "login";
 
-        status.textContent =
-            "JSON скачан. Данные не опубликованы.";
+                const cancel = document.createElement("button");
+                cancel.textContent = "Отмена";
+                cancel.value = "cancel";
+
+                form.append(input, submit, cancel);
+                dialog.appendChild(form);
+                document.body.appendChild(dialog);
+
+                const password = await new Promise(resolve => {
+                    dialog.addEventListener("close", () => {
+                        const value = dialog.returnValue === "login"
+                            ? input.value : null;
+                        input.value = "";
+                        dialog.remove();
+                        resolve(value);
+                    }, {once: true});
+                    dialog.showModal();
+                });
+
+                if (!password) return;
+                await WorkspaceCloud.login(email, password);
+            }
+
+            if (snapshot !== data || !approved.checked) {
+                throw new Error("Данные изменились. Повторите проверку.");
+            }
+
+            status.textContent = "Публикация в облако...";
+            await WorkspaceCloud.publish(data);
+
+            status.textContent =
+                "Данные успешно опубликованы для коллег.";
+
+            document.getElementById("sharedRefreshButton").click();
+
+        } catch (error) {
+            WorkspaceCloud.logout();
+            status.textContent = error.message;
+        } finally {
+            download.disabled =
+                !snapshot || !approved.checked ||
+                snapshotId !== select.value;
+        }
     });
 
     document.getElementById("publicationRefreshButton")
@@ -707,7 +748,18 @@ const WorkspacePublicationRouter = (() => {
 
         try {
 
-            const response = await fetch(
+            const cloudData = await WorkspaceCloud.load();
+
+            if (cloudData) {
+                WorkspacePublicationRouter.render(
+                    cloudData, results
+                );
+                status.textContent =
+                    "Актуальные данные из облака.";
+                return;
+            }
+
+const response = await fetch(
                 "./published-statistics.json",
                 {
                     cache: "no-store",
@@ -762,3 +814,4 @@ const WorkspacePublicationRouter = (() => {
     loadSharedStatistics();
 
 })();
+
