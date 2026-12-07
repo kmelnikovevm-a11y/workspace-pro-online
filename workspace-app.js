@@ -79,6 +79,37 @@ async function showAnalytics(documentId){
   const data=await response.json();
   if(!response.ok)throw new Error(data.detail||'Ошибка аналитики');
 
+  // Uploaded reports can contain native Statistics sheets instead of WP Statistics.
+  if(!Array.isArray(data.statistics)||!data.statistics.length){
+   const nativeStats=await WorkspaceComparison.getComparisonData(documentId);
+   data.statistics=nativeStats.top_errors.map(r=>({
+    'Модель':WorkspaceModelLabel(r.model),
+    'Этап':r.stage,
+    'Ранг':r.rank,
+    'PTB text':r.block,
+    'DTC code':r.dtc,
+    'Уникальные ошибки':r.errors
+   }));
+  }
+
+  if(!Array.isArray(data.trend)||!data.trend.length){
+   // The unprocessed workbook stores daily trends separately for each model.
+   const workbook=await WorkspaceEngine.readWorkbook(documentId);
+   data.trend=['cs145','cs133'].flatMap(model=>{
+    try{
+     return WorkspaceModels.readModelTrend(workbook,model).map(r=>({
+      'Дата':r.date,
+      'Категория':WorkspaceModelLabel(r.model)+' · '+r.category,
+      'Ошибки за день':r.errors,
+      'Среднее за 7 дней':r.average
+     }));
+    }catch(error){
+     console.warn('Не удалось прочитать лист динамики '+model,error);
+     return [];
+    }
+   });
+  }
+
   const safeText=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let html='<h3>Аналитика: '+safeText(data.document.original_name||'Документ')+'</h3>';
   
@@ -95,7 +126,7 @@ html+='<h3>Обзор ошибок по этапам</h3>';
 
  rows.forEach(r=>{
   html+='<div style="background:white;border:1px solid #dce2ea;border-top:3px solid #8296b0;border-radius:8px;padding:12px;overflow-wrap:anywhere">';
-  html+='<div style="color:#4776ac;font-weight:bold">'+safeText(r['PTB text'])+'</div>';
+  html+='<div style="color:#4776ac;font-weight:bold">'+safeText([r['Модель'],r['PTB text']].filter(Boolean).join(' · '))+'</div>';
   html+='<div style="font-size:30px;font-weight:bold;color:#17243a;margin:8px 0">'+safeText(r['Уникальные ошибки'])+'</div>';
   html+='<div style="font-size:12px;color:#69758a">Уникальные ошибки</div>';
   html+='<hr style="border:0;border-top:1px solid #ddd">';
@@ -126,10 +157,11 @@ html+='<option value="QUIT">QUIT</option>';
 html+='</select>';
 
 if(data.statistics && data.statistics.length){
- html+='<table border="1" cellpadding="6"><tr><th>Этап</th><th>Ранг</th><th>PTB</th><th>DTC</th><th>Уникальные ошибки</th></tr>';
+ const hasModels=data.statistics.some(row=>row['Модель']);
+ html+='<table border="1" cellpadding="6"><tr>'+(hasModels?'<th>Модель</th>':'')+'<th>Этап</th><th>Ранг</th><th>PTB</th><th>DTC</th><th>Уникальные ошибки</th></tr>';
  data.statistics.forEach(row=>{
   const stage=row['Этап']||'';
-  html+='<tr data-stage="'+safeText(stage)+'"><td>'+safeText(stage)+'</td><td>'+safeText(row['Ранг']??'')+'</td><td>'+safeText(row['PTB text']??'')+'</td><td>'+safeText(row['DTC code']??'')+'</td><td>'+safeText(row['Уникальные ошибки']??'')+'</td></tr>';
+  html+='<tr data-stage="'+safeText(stage)+'">'+(hasModels?'<td>'+safeText(row['Модель'])+'</td>':'')+'<td>'+safeText(stage)+'</td><td>'+safeText(row['Ранг']??'')+'</td><td>'+safeText(row['PTB text']??'')+'</td><td>'+safeText(row['DTC code']??'')+'</td><td>'+safeText(row['Уникальные ошибки']??'')+'</td></tr>';
  });
  html+='</table>';
 }
@@ -355,7 +387,9 @@ function setAnalyticsMode(mode){
 
   modeButtons[key].style.background=key===mode?'#2563eb':'#e8edf4';
   modeButtons[key].style.color=key===mode?'white':'#17243a';
+  modeButtons[key].setAttribute('aria-pressed',String(key===mode));
  });
+ renderTopErrors(mode);
 }
 
 [
@@ -372,8 +406,7 @@ function setAnalyticsMode(mode){
  modeBar.appendChild(button);
 });
 
-box.prepend(modeBar);
-setAnalyticsMode('cards');
+
 
 const kpiPanel=document.createElement('section');
 kpiPanel.style.cssText='background:#f5f7fa;border:1px solid #dce2ea;border-radius:12px;padding:18px;margin:15px 0';
@@ -426,21 +459,65 @@ topPanel.innerHTML='<h3 style="margin:0 0 15px">TOP проблемных оши�
 '</div><div id="topResults"></div>';
 
 kpiPanel.after(topPanel);
+topPanel.setAttribute('aria-label','TOP проблемных ошибок');
+modeBar.setAttribute('role','group');
+modeBar.setAttribute('aria-label','Вид TOP проблемных ошибок');
+topPanel.firstElementChild.after(modeBar);
 
 const topLimit=topPanel.querySelector('#topLimit');
 const topStage=topPanel.querySelector('#topStage');
 const topResults=topPanel.querySelector('#topResults');
 
-function renderTopErrors(){
+let topMode='cards';
+
+function renderTopErrors(mode=topMode){
+ topMode=mode;
  const rows=kpiStats.filter(r=>{
   const n=r['Уникальные ошибки'];
   return n!==null && n!==undefined && String(n).trim()!=='' && Number.isFinite(Number(n)) && Number(n)>=0 && (topStage.value==='all'||r['Этап']===topStage.value);
  }).sort((a,b)=>Number(b['Уникальные ошибки'])-Number(a['Уникальные ошибки']));
 
  const selected=topLimit.value==='all'?rows:rows.slice(0,Number(topLimit.value));
- const max=Math.max(1,...selected.map(r=>Number(r['Уникальные ошибки'])));
+ const max=selected.reduce((m,r)=>Math.max(m,Number(r['Уникальные ошибки'])),1);
 
  topResults.innerHTML='';
+ topResults.dataset.view=mode;
+
+ if(!selected.length){
+  topResults.textContent='Нет данных для выбранного этапа.';
+  return;
+ }
+
+ if(mode==='table'){
+  topResults.style.overflowX='auto';
+  const columns=['Модель','Этап','PTB text','DTC code','Уникальные ошибки'];
+  const labels=['Модель','Этап','Блок (PTB)','Код DTC','Уникальные ошибки'];
+  topResults.innerHTML='<table border="1" cellpadding="6"><thead><tr><th scope="col">№</th>'+
+   labels.map(label=>'<th scope="col">'+label+'</th>').join('')+
+   '</tr></thead><tbody>'+selected.map((r,i)=>'<tr><td>'+(i+1)+'</td>'+
+   columns.map(key=>'<td>'+safeText(r[key]??'—')+'</td>').join('')+'</tr>').join('')+
+   '</tbody></table>';
+  return;
+ }
+
+ topResults.style.overflowX='';
+ if(mode==='graph'){
+  const chart=document.createElement('ol');
+  chart.setAttribute('aria-label','Уникальные ошибки по убыванию');
+  chart.style.cssText='margin:0;padding:0 0 0 24px';
+  selected.forEach(r=>{
+   const count=Number(r['Уникальные ошибки']);
+   const row=document.createElement('li');
+   row.style.cssText='padding:8px 0;overflow-wrap:anywhere';
+   const label=[r['Модель'],r['Этап'],r['PTB text'],r['DTC code']].filter(Boolean).join(' · ');
+   row.innerHTML='<b>'+safeText(label)+'</b> · '+count+
+    '<div aria-hidden="true" style="height:12px;background:#e8edf4;border-radius:4px;margin-top:4px">'+
+    '<div style="width:'+(count/max*100)+'%;height:100%;background:#4776ac;border-radius:4px"></div></div>';
+   chart.appendChild(row);
+  });
+  topResults.appendChild(chart);
+  return;
+ }
 
  selected.forEach((r,i)=>{
   const count=Number(r['Уникальные ошибки']);
@@ -452,27 +529,25 @@ function renderTopErrors(){
   item.innerHTML='<div style="display:flex;align-items:center;gap:12px">'+
   '<span style="color:#64748b;font-weight:bold">'+(i+1)+'.</span>'+
   '<b style="color:#4776ac">'+safeText(r['PTB text'])+'</b>'+
-  '<span style="font-size:12px;color:#64748b">'+safeText(r['Этап'])+'</span>'+
+  '<span style="font-size:12px;color:#64748b">'+safeText([r['Модель'],r['Этап']].filter(Boolean).join(' · '))+'</span>'+
   '<b style="margin-left:auto;font-size:24px">'+count+'</b></div>'+
   '<div style="height:8px;background:#e8edf4;border-radius:5px;margin:10px 0">'+
   '<div style="height:8px;background:#4776ac;border-radius:5px;width:'+percent+'%"></div></div>'+
   '<div style="font-size:12px;overflow-wrap:anywhere">DTC: '+safeText(r['DTC code'])+'</div>'+
-  '<details style="margin-top:8px;font-size:12px;overflow-wrap:anywhere">'+
+  (['VIN и повторы','Описание ошибки','Решение'].some(key=>r[key])?'<details style="margin-top:8px;font-size:12px;overflow-wrap:anywhere">'+
   '<summary style="cursor:pointer;color:#2563eb">Подробнее</summary>'+
   '<p><b>VIN и повторы:</b> '+safeText(r['VIN и повторы']??'Нет данных')+'</p>'+
   '<p><b>Описание ошибки:</b> '+safeText(r['Описание ошибки']||'Нет данных')+'</p>'+
   '<p><b>Решение:</b> '+safeText(r['Решение']||'Нет данных')+'</p>'+
-  '</details>';
+  '</details>':'');
 
   topResults.appendChild(item);
  });
-
- if(!selected.length)topResults.textContent='Нет данных для выбранного этапа.';
 }
 
-topLimit.addEventListener('change',renderTopErrors);
-topStage.addEventListener('change',renderTopErrors);
-renderTopErrors();
+topLimit.addEventListener('change',()=>renderTopErrors());
+topStage.addEventListener('change',()=>renderTopErrors());
+setAnalyticsMode('cards');
 
 
 
