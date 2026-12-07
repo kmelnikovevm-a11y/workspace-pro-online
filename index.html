@@ -54,6 +54,8 @@ footer{text-align:center;color:#8a94a5;padding:35px;font-size:12px}
 Обновить статистику
 </button>
 <div id="sharedShareControls" hidden>
+<button id="sharedOriginalDownload" type="button" hidden>Скачать оригинал</button>
+<span id="sharedOriginalStatus" role="status"></span>
 <button id="sharedCopyLink" type="button">Скопировать ссылку для коллег</button>
 <input id="sharedLink" type="url" readonly aria-label="Ссылка на общую статистику" hidden>
 <span id="sharedCopyStatus" role="status"></span>
@@ -254,6 +256,13 @@ style="display:block;width:100%;padding:12px;margin:12px 0">
 <input type="checkbox" id="publicationApproved" disabled>
 Данные проверены и разрешены к публикации
 </label>
+<p>
+<label>
+<input type="checkbox" id="publicationOriginalApproved" disabled>
+Разрешаю всем, у кого есть ссылка, скачать исходный Excel целиком
+</label><br>
+<small>Откройте оригинал и проверьте скрытые листы и служебные данные. Файл скачивается без изменений. Лимит: 50 МБ.</small>
+</p>
 <div>
 <button id="publicationDownloadButton" type="button" disabled>
 Опубликовать для коллег
@@ -264,7 +273,7 @@ style="display:block;width:100%;padding:12px;margin:12px 0">
 </main>
 <footer>WORKSPACE PRO · Локальная версия платформы</footer>
 <script src="./xlsx.full.min.js"></script>
-<script src="./workspace-engine.js?v=20261203101649"></script>
+<script src="./workspace-engine.js?v=20261207original1"></script>
 <script src="./workspace-comparison.js"></script>
 <script src="./workspace-models.js?v=20261203105434"></script>
 <script src="./workspace-app.js?v=20261203170520"></script>
@@ -274,8 +283,8 @@ style="display:block;width:100%;padding:12px;margin:12px 0">
 <script src="./workspace-publication-v2.js?v=20261203135942"></script>
 <script src="./workspace-publication-validator-v2.js?v=20261203135942"></script>
 <script src="./workspace-publication-view-v2.js?v=20261207shared1"></script>
-<script src="./workspace-cloud.js?v=20261207shared1"></script>
-<script src="./workspace-publication.js?v=20261207shared1"></script>
+<script src="./workspace-cloud.js?v=20261207original1"></script>
+<script src="./workspace-publication.js?v=20261207original1"></script>
 </body>
 </html>
 

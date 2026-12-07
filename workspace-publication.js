@@ -471,6 +471,7 @@ const WorkspacePublicationRouter = (() => {
     const download = document.getElementById("publicationDownloadButton");
     const prepare = document.getElementById("publicationPrepareButton");
 
+    const originalApproved = document.getElementById("publicationOriginalApproved");
     let snapshot = null;
     let snapshotId = null;
     let preparing = false;
@@ -484,6 +485,10 @@ const WorkspacePublicationRouter = (() => {
         preparing = false;
         approved.checked = false;
         approved.disabled = true;
+        if (originalApproved) {
+            originalApproved.checked = false;
+            originalApproved.disabled = true;
+        }
         download.disabled = true;
         preview.replaceChildren();
         status.textContent = "";
@@ -557,6 +562,7 @@ const WorkspacePublicationRouter = (() => {
             snapshot = result;
             snapshotId = id;
             approved.disabled = false;
+            if (originalApproved) originalApproved.disabled = false;
 
             status.textContent =
                 "Готово к проверке. Данные не опубликованы.";
@@ -601,7 +607,9 @@ const WorkspacePublicationRouter = (() => {
         }
 
         const data = snapshot;
+        const includeOriginal = originalApproved?.checked === true;
         publishing = true;
+        if (originalApproved) originalApproved.disabled = true;
         download.disabled = true;
 
         try {
@@ -668,14 +676,17 @@ const WorkspacePublicationRouter = (() => {
                 throw new Error("Данные изменились. Повторите проверку.");
             }
 
-            status.textContent = "Публикация в облако...";
-            const visible = await WorkspaceCloud.publish(data);
+            const file = includeOriginal ? WorkspaceEngine.getOriginalFile(snapshotId) : null;
+            status.textContent = file ? "Публикуем статистику и исходный Excel..." : "Публикация в облако...";
+            const visible = await WorkspaceCloud.publish(data, file);
             document.dispatchEvent(new CustomEvent("workspace-publication-confirmed", {
                 detail: visible
             }));
 
             status.textContent = snapshot === data
-                ? "Опубликовано. Проверено: данные видны без входа в разделе «Общая статистика»."
+                ? (file
+                    ? "Опубликовано. Статистика и оригинал доступны без входа."
+                    : "Опубликовано. Проверено: данные видны без входа в разделе «Общая статистика».")
                 : "Предыдущий выбранный отчёт опубликован и доступен без входа.";
 
         } catch (error) {
@@ -683,6 +694,7 @@ const WorkspacePublicationRouter = (() => {
             status.textContent = error.message;
         } finally {
             publishing = false;
+            if (originalApproved) originalApproved.disabled = !snapshot;
             download.disabled =
                 !snapshot || !approved.checked ||
                 snapshotId !== select.value;
@@ -713,6 +725,39 @@ const WorkspacePublicationRouter = (() => {
     const link = document.getElementById("sharedLink");
     const copyStatus = document.getElementById("sharedCopyStatus");
     let loadRevision = 0;
+    const originalButton = document.getElementById("sharedOriginalDownload");
+    const originalStatus = document.getElementById("sharedOriginalStatus");
+    let displayedOriginal = null;
+
+    function setOriginal(publication) {
+        displayedOriginal = publication && WorkspaceCloud.getOriginalInfo?.(publication) ? publication : null;
+        if (originalButton) {
+            originalButton.hidden = !displayedOriginal;
+            originalButton.disabled = false;
+        }
+        if (originalStatus) originalStatus.textContent = "";
+    }
+
+    originalButton?.addEventListener("click", async () => {
+        if (!displayedOriginal) return;
+        const selected = displayedOriginal;
+        originalButton.disabled = true;
+        try {
+            const link = await WorkspaceCloud.originalLink(selected);
+            if (displayedOriginal !== selected) return;
+            const anchor = document.createElement("a");
+            anchor.href = link.href;
+            document.body.appendChild(anchor);
+            anchor.click();
+            anchor.remove();
+        } catch {
+            if (displayedOriginal === selected && originalStatus) {
+                originalStatus.textContent = "Оригинал не скачался. Обновите статистику и повторите.";
+            }
+        } finally {
+            if (displayedOriginal === selected) originalButton.disabled = false;
+        }
+    });
 
     const sharedUrl = new URL("./", location.href);
     sharedUrl.hash = "sharedStatistics";
@@ -804,12 +849,14 @@ const WorkspacePublicationRouter = (() => {
                 updated.toLocaleString("ru-RU") + "."
             : "Актуальные данные из облака.";
         share.hidden = false;
+        setOriginal(publication);
     }
 
     async function loadSharedStatistics() {
         const current = ++loadRevision;
         refresh.disabled = true;
         share.hidden = true;
+        setOriginal(null);
         link.hidden = true;
         copyStatus.textContent = "";
         status.textContent = "Загрузка статистики...";

@@ -228,7 +228,14 @@ const WorkspaceEngine = (() => {
         return documents.delete(id);
     }
 
+    function getOriginalFile(id) {
+        const item = documents.get(id);
+        if (!item) throw new Error("Исходный файл больше не загружен.");
+        return item.file;
+    }
+
     return Object.freeze({
+        getOriginalFile,
         addDocument,
         listDocuments,
         readWorkbook,
