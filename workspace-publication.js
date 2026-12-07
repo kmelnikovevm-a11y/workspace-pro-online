@@ -474,6 +474,7 @@ const WorkspacePublicationRouter = (() => {
     let snapshot = null;
     let snapshotId = null;
     let preparing = false;
+    let publishing = false;
     let revision = 0;
 
     function reset() {
@@ -576,6 +577,7 @@ const WorkspacePublicationRouter = (() => {
 
     approved.addEventListener("change", () => {
         download.disabled =
+            publishing ||
             !snapshot ||
             snapshotId !== select.value ||
             !approved.checked;
@@ -587,7 +589,7 @@ const WorkspacePublicationRouter = (() => {
     });
 
     download.addEventListener("click", async () => {
-        if (!snapshot ||
+        if (publishing || !snapshot ||
             snapshotId !== select.value ||
             !approved.checked) return;
 
@@ -599,6 +601,7 @@ const WorkspacePublicationRouter = (() => {
         }
 
         const data = snapshot;
+        publishing = true;
         download.disabled = true;
 
         try {
@@ -613,8 +616,6 @@ const WorkspacePublicationRouter = (() => {
                 input.autocomplete = "current-password";
 
                 const form = document.createElement("form");
-                form.method = "dialog";
-
                 const submit = document.createElement("button");
                 submit.textContent = "Войти";
                 submit.value = "login";
@@ -647,17 +648,20 @@ const WorkspacePublicationRouter = (() => {
             }
 
             status.textContent = "Публикация в облако...";
-            await WorkspaceCloud.publish(data);
+            const visible = await WorkspaceCloud.publish(data);
+            document.dispatchEvent(new CustomEvent("workspace-publication-confirmed", {
+                detail: visible
+            }));
 
-            status.textContent =
-                "Данные успешно опубликованы для коллег.";
-
-            document.getElementById("sharedRefreshButton").click();
+            status.textContent = snapshot === data
+                ? "Опубликовано. Проверено: данные видны без входа в разделе «Общая статистика»."
+                : "Предыдущий выбранный отчёт опубликован и доступен без входа.";
 
         } catch (error) {
             WorkspaceCloud.logout();
             status.textContent = error.message;
         } finally {
+            publishing = false;
             download.disabled =
                 !snapshot || !approved.checked ||
                 snapshotId !== select.value;
@@ -683,6 +687,27 @@ const WorkspacePublicationRouter = (() => {
     const status = document.getElementById("sharedStatus");
     const results = document.getElementById("sharedResults");
     const refresh = document.getElementById("sharedRefreshButton");
+    const share = document.getElementById("sharedShareControls");
+    const copy = document.getElementById("sharedCopyLink");
+    const link = document.getElementById("sharedLink");
+    const copyStatus = document.getElementById("sharedCopyStatus");
+    let loadRevision = 0;
+
+    const sharedUrl = new URL("./", location.href);
+    sharedUrl.hash = "sharedStatistics";
+    link.value = sharedUrl.href;
+
+    copy.addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText(link.value);
+            copyStatus.textContent = "Ссылка скопирована.";
+        } catch {
+            link.hidden = false;
+            link.focus();
+            link.select();
+            copyStatus.textContent = "Скопируйте выделенную ссылку.";
+        }
+    });
 
     const stages = ["INI", "EOL", "QUIT"];
 
@@ -740,78 +765,85 @@ const WorkspacePublicationRouter = (() => {
         return data;
     }
 
-    async function loadSharedStatistics() {
+    function renderReport(data) {
+        WorkspacePublicationRouter.render(
+            data?.schema_version === 2 ? data : validate(data),
+            results
+        );
+    }
 
+    function showLiveReport(publication) {
+        if (!publication?.analytics) {
+            throw new Error("Облачная публикация не содержит аналитики.");
+        }
+        renderReport(publication.analytics);
+        const updated = new Date(publication.updated_at);
+        status.textContent = Number.isFinite(updated.getTime())
+            ? "Актуальные данные из облака. Опубликовано: " +
+                updated.toLocaleString("ru-RU") + "."
+            : "Актуальные данные из облака.";
+        share.hidden = false;
+    }
+
+    async function loadSharedStatistics() {
+        const current = ++loadRevision;
         refresh.disabled = true;
+        share.hidden = true;
+        link.hidden = true;
+        copyStatus.textContent = "";
         status.textContent = "Загрузка статистики...";
         results.replaceChildren();
+        let cloudError = false;
 
         try {
-
-            const cloudData = await WorkspaceCloud.load();
-
-            if (cloudData) {
-                WorkspacePublicationRouter.render(
-                    cloudData, results
-                );
-                status.textContent =
-                    "Актуальные данные из облака.";
-                return;
-            }
-
-const response = await fetch(
-                "./published-statistics.json",
-                {
-                    cache: "no-store",
-                    credentials: "omit",
-                    mode: "same-origin",
-                    redirect: "error"
+            try {
+                const publication = await WorkspaceCloud.load();
+                if (current !== loadRevision) return;
+                if (publication) {
+                    showLiveReport(publication);
+                    return;
                 }
-            );
-
-            if (!response.ok) {
-                throw new Error("Статистика недоступна.");
+            } catch (error) {
+                if (current !== loadRevision) return;
+                cloudError = true;
+                console.error("Не удалось прочитать облачную статистику:", error);
             }
 
+            const response = await fetch("./published-statistics.json", {
+                cache: "no-store",
+                credentials: "omit",
+                mode: "same-origin",
+                redirect: "error"
+            });
+            if (current !== loadRevision) return;
+            if (!response.ok) throw new Error("Архив статистики недоступен.");
             const text = await response.text();
-
-            if (text.length > 2000000) {
-                throw new Error("Statistics file too large.");
-            }
-
-            const parsed = JSON.parse(text);
-
-            if (parsed && parsed.schema_version === 2) {
-
-                WorkspacePublicationRouter.render(
-                    parsed,
-                    results
-                );
-
-            } else {
-
-                WorkspacePublicationRouter.render(
-                    validate(parsed),
-                    results
-                );
-            }
-
-            status.textContent = "Статистика загружена.";
-
+            if (current !== loadRevision) return;
+            if (text.length > 2000000) throw new Error("Архив статистики слишком большой.");
+            renderReport(JSON.parse(text));
+            status.textContent = cloudError
+                ? "Не удалось получить облачную публикацию. Показан архивный отчёт."
+                : "Актуальная публикация пока недоступна без входа. Показан архивный отчёт.";
         } catch (error) {
-
+            if (current !== loadRevision) return;
             results.replaceChildren();
-            status.textContent = error.message;
-
+            status.textContent = "Нет доступной статистики. Excel для просмотра загружать не нужно. " +
+                "Попросите администратора проверить публикацию.";
         } finally {
-
-            refresh.disabled = false;
+            if (current === loadRevision) refresh.disabled = false;
         }
     }
 
+    document.addEventListener("workspace-publication-confirmed", event => {
+        ++loadRevision;
+        refresh.disabled = false;
+        try {
+            showLiveReport(event.detail);
+        } catch (error) {
+            console.error("Не удалось отобразить проверенную публикацию:", error);
+            loadSharedStatistics();
+        }
+    });
     refresh.addEventListener("click", loadSharedStatistics);
-
     loadSharedStatistics();
-
 })();
-

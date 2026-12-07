@@ -48,11 +48,16 @@ footer{text-align:center;color:#8a94a5;padding:35px;font-size:12px}
 <section class="upload" id="sharedStatistics">
 <h2>Общая статистика</h2>
 <p style="color:#69758a">
-Опубликованные результаты для всех посетителей.
+Здесь коллеги смотрят опубликованную аналитику, выбирают модель и даты. Загружать Excel или входить в систему не нужно.
 </p>
 <button id="sharedRefreshButton" type="button">
 Обновить статистику
 </button>
+<div id="sharedShareControls" hidden>
+<button id="sharedCopyLink" type="button">Скопировать ссылку для коллег</button>
+<input id="sharedLink" type="url" readonly aria-label="Ссылка на общую статистику" hidden>
+<span id="sharedCopyStatus" role="status"></span>
+</div>
 <p id="sharedStatus" role="status">
 Загрузка...
 </p>
@@ -168,7 +173,8 @@ footer{text-align:center;color:#8a94a5;padding:35px;font-size:12px}
 
 
 <section class="upload" id="modelAnalyticsPanel">
-<h2>Аналитика по моделям UMO 8 / UMO5</h2>
+<h2>Локальная аналитика по моделям UMO 8 / UMO5</h2>
+<p>Этот раздел работает с Excel в твоём браузере. Для просмотра без файла открой <a href="#sharedStatistics">общую статистику</a>.</p>
 
 <label for="modelDocument">
 Excel
@@ -225,7 +231,7 @@ style="display:block;width:100%;padding:12px;margin:12px 0">
 <section class="upload" id="publicationPanel">
 <h2>Подготовка публикации</h2>
 <p style="color:#69758a">
-Подготовка показателей из Excel.
+Подготовка показателей из Excel. Кнопка подготовки создаёт только предпросмотр. Для обновления общей статистики опубликуйте его ниже.
 </p>
 <p style="color:#b45309">
 Внимание: данные будут доступны всем.
@@ -267,9 +273,9 @@ style="display:block;width:100%;padding:12px;margin:12px 0">
 <script src="./workspace-model-ui.js?v=20261203170520"></script>
 <script src="./workspace-publication-v2.js?v=20261203135942"></script>
 <script src="./workspace-publication-validator-v2.js?v=20261203135942"></script>
-<script src="./workspace-publication-view-v2.js?v=20261203170520"></script>
-<script src="./workspace-cloud.js?v=20261204185615"></script>
-<script src="./workspace-publication.js?v=20261204185615"></script>
+<script src="./workspace-publication-view-v2.js?v=20261207shared1"></script>
+<script src="./workspace-cloud.js?v=20261207shared1"></script>
+<script src="./workspace-publication.js?v=20261207shared1"></script>
 </body>
 </html>
 

@@ -53,7 +53,7 @@ const WorkspacePublicationViewV2 = (() => {
 
         element(
             "p",
-            "Prepared: " +
+            "Отчёт подготовлен: " +
             new Date(data.prepared_at)
                 .toLocaleString("ru-RU"),
             parent
@@ -124,6 +124,8 @@ const WorkspacePublicationViewV2 = (() => {
 
         from.type = "date";
         to.type = "date";
+        from.setAttribute("aria-label", "Динамика: дата с");
+        to.setAttribute("aria-label", "Динамика: дата по");
 
         const reset = element(
             "button",

@@ -8,9 +8,9 @@ const WorkspaceCloud = (() => {
 
     async function request(path, method = "GET", body, auth = false) {
         const headers = {
-            "apikey": key,
-            "Content-Type": "application/json"
+            "apikey": key
         };
+        if (body !== undefined) headers["Content-Type"] = "application/json";
 
         if (auth) {
             if (!session) throw new Error("Administrator login required");
@@ -25,6 +25,7 @@ const WorkspaceCloud = (() => {
             method,
             headers,
             cache: "no-store",
+            credentials: "omit",
             body: body === undefined ? undefined : JSON.stringify(body)
         });
 
@@ -73,7 +74,19 @@ const WorkspaceCloud = (() => {
         return !!session;
     }
 
+    async function load() {
+        // Use the same anonymous read for the dashboard and the post-publish check.
+        const rows = await request(
+            "/rest/v1/workspace_publications?id=eq.1&select=analytics,updated_at"
+        );
+        if (!Array.isArray(rows)) {
+            throw new Error("Сервис вернул неожиданный ответ при чтении публикации.");
+        }
+        return rows[0] ?? null;
+    }
+
     async function publish(data) {
+        const updatedAt = new Date().toISOString();
         await request(
             "/rest/v1/workspace_publications?on_conflict=id",
             "POST",
@@ -81,18 +94,30 @@ const WorkspaceCloud = (() => {
                 id: 1,
                 title: "WORKSPACE PRO 2.0",
                 analytics: data,
-                updated_at: new Date().toISOString()
+                updated_at: updatedAt
             },
             true
         );
-    }
 
-    async function load() {
-        const rows = await request(
-            "/rest/v1/workspace_publications?id=eq.1&select=analytics,updated_at"
-        );
+        let visible;
+        try {
+            visible = await load();
+        } catch {
+            throw new Error(
+                "Запись отправлена, но чтение без входа недоступно. " +
+                "Ссылка для коллег пока не подтверждена."
+            );
+        }
 
-        return rows.length ? rows[0].analytics : null;
+        if (!visible?.analytics ||
+            Date.parse(visible.updated_at) !== Date.parse(updatedAt) ||
+            visible.analytics.prepared_at !== data.prepared_at) {
+            throw new Error(
+                "Запись отправлена, но новая статистика не видна без входа. " +
+                "Проверьте доступ на чтение опубликованной статистики в Supabase."
+            );
+        }
+        return visible;
     }
 
     return Object.freeze({
