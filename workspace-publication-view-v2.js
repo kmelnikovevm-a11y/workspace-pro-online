@@ -26,6 +26,59 @@ const WorkspacePublicationViewV2 = (() => {
         return node;
     }
 
+    function exportWorkbook(data, model, stage, from, to, topRows, trendRows) {
+        const workbook = XLSX.utils.book_new();
+        const allModels = model === "ALL";
+        const modelText = allModels ? "Все модели" : WorkspaceModelLabel(model);
+        const title = "WORKSPACE PRO · Общая статистика";
+        const bookDate = date => Date.parse(date + "T00:00:00Z") / 86400000 + 25569;
+
+        function addSheet(name, rows, widths, table = false) {
+            const sheet = XLSX.utils.aoa_to_sheet(rows);
+            sheet["!cols"] = widths.map(wch => ({wch}));
+            if (table) sheet["!autofilter"] = {ref: sheet["!ref"]};
+            XLSX.utils.book_append_sheet(workbook, sheet, name);
+            return sheet;
+        }
+
+        addSheet("Параметры", [
+            ["Отчёт", title],
+            ["Модель", modelText],
+            ["Этап для TOP 3", stage === "ALL" ? "Все этапы" : stage],
+            ["Динамика с", from || "—"],
+            ["Динамика по", to || "—"],
+            ["Отчёт подготовлен (UTC)", new Date(data.prepared_at).toISOString()],
+            ["Период для TOP 3", "Весь исходный отчётный период, фильтр дат не применяется."],
+            ["Что показывает динамика", "Сумма по отчётным блокам, не число уникальных автомобилей."],
+            ["Среднее за 7 дней", "Значение из опубликованного отчёта, без пересчёта по выбранным датам."]
+        ], [31, 86]);
+
+        addSheet("TOP 3", [
+            ["Модель", "Этап", "Ранг", "Уникальные ошибки"],
+            ...topRows.map(row => [
+                WorkspaceModelLabel(row.model), row.stage, row.rank, row.errors
+            ])
+        ], [16, 13, 12, 24], true);
+
+        const trendSheet = addSheet("Динамика", [
+            ["Модель", "Дата", "Ошибки за день", "Среднее за 7 дней"],
+            ...trendRows.map(row => [
+                WorkspaceModelLabel(row.model), bookDate(row.date), row.errors, row.average
+            ])
+        ], [16, 15, 20, 23], true);
+        for (let i = 2; i <= trendRows.length + 1; i++) {
+            trendSheet["B" + i].z = "yyyy-mm-dd";
+            trendSheet["D" + i].z = "0.00";
+        }
+
+        const range = from && to ? "_" + from + "_" + to : "";
+        const modelPart = allModels ? "Все_модели" : modelText.replace(/\s+/g, "_");
+        XLSX.writeFile(workbook, "WORKSPACE_PRO_" + modelPart + range + ".xlsx", {
+            bookType: "xlsx",
+            compression: true
+        });
+    }
+
     function render(data, parent, isPreview = false) {
 
         parent.replaceChildren();
@@ -147,6 +200,42 @@ const WorkspacePublicationViewV2 = (() => {
             );
         }
 
+        function trendForDates() {
+            return modelRows().filter(row =>
+                (!from.value || row.date >= from.value) &&
+                (!to.value || row.date <= to.value)
+            );
+        }
+
+        if (!isPreview && data.demo !== true) {
+            const download = element("button", "Скачать Excel", controls);
+            download.type = "button";
+            const exportStatus = element("span", "", controls);
+            exportStatus.setAttribute("role", "status");
+
+            download.addEventListener("click", () => {
+                try {
+                    const stage = results.querySelector('[aria-label="Фильтр этапов"]')?.value || "ALL";
+                    const topRows = data.statistics.filter(row =>
+                        (model.value === "ALL" || row.model === model.value) &&
+                        (stage === "ALL" || row.stage === stage)
+                    );
+                    const trendRows = trendForDates();
+
+                    if (!trendRows.length && !topRows.length) {
+                        exportStatus.textContent = "Нет данных для выгрузки с этими фильтрами.";
+                        return;
+                    }
+
+                    exportWorkbook(data, model.value, stage, from.value, to.value, topRows, trendRows);
+                    exportStatus.textContent = "Файл Excel сформирован.";
+                } catch (error) {
+                    console.error("Не удалось выгрузить статистику:", error);
+                    exportStatus.textContent = "Не удалось сформировать Excel. Обновите страницу и повторите.";
+                }
+            });
+        }
+
         function updateDates() {
 
             const dates = modelRows()
@@ -260,10 +349,7 @@ const WorkspacePublicationViewV2 = (() => {
 
             note.style.color = "#69758a";
 
-            const rows = modelRows().filter(row =>
-                (!from.value || row.date >= from.value) &&
-                (!to.value || row.date <= to.value)
-            ).map(row => ({
+            const rows = trendForDates().map(row => ({
                 model: row.model,
                 date: row.date,
                 errors: row.errors,
