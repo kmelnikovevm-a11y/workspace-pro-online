@@ -25,7 +25,7 @@ const WorkspaceModelTables = (() => {
         return node;
     }
 
-    function render(records, parent, selectedModel) {
+    function render(records, parent, selectedModel, options = {}) {
 
         const section = element("section", null, parent);
 
@@ -37,7 +37,7 @@ const WorkspaceModelTables = (() => {
 
         const note = element(
             "p",
-            "\u0423\u043d\u0438\u043a\u0430\u043b\u044c\u043d\u044b\u0435 \u043e\u0448\u0438\u0431\u043a\u0438 \u0437\u0430 \u0432\u0435\u0441\u044c \u043e\u0442\u0447\u0435\u0442\u043d\u044b\u0439 \u043f\u0435\u0440\u0438\u043e\u0434.",
+            options.note ?? "\u0423\u043d\u0438\u043a\u0430\u043b\u044c\u043d\u044b\u0435 \u043e\u0448\u0438\u0431\u043a\u0438 \u0437\u0430 \u0432\u0435\u0441\u044c \u043e\u0442\u0447\u0435\u0442\u043d\u044b\u0439 \u043f\u0435\u0440\u0438\u043e\u0434.",
             section
         );
 
@@ -114,7 +114,7 @@ const WorkspaceModelTables = (() => {
                 const headers = [
                     "\u042d\u0442\u0430\u043f",
                     "\u0420\u0430\u043d\u0433",
-                    "\u0423\u043d\u0438\u043a\u0430\u043b\u044c\u043d\u044b\u0435 \u043e\u0448\u0438\u0431\u043a\u0438"
+                    options.countLabel ?? "\u0423\u043d\u0438\u043a\u0430\u043b\u044c\u043d\u044b\u0435 \u043e\u0448\u0438\u0431\u043a\u0438"
                 ];
 
                 for (const name of headers) {

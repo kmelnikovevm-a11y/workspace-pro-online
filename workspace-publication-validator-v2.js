@@ -78,7 +78,7 @@ const WorkspacePublicationValidatorV2 = (() => {
                 "statistics",
                 "trend"
             ],
-            ["demo"]
+            ["demo", "period_top"]
         );
 
         if (data.schema_version !== 2) {
@@ -239,6 +239,10 @@ const WorkspacePublicationValidatorV2 = (() => {
             )
         ) {
             result.demo = data.demo;
+        }
+
+        if (Object.prototype.hasOwnProperty.call(data, "period_top")) {
+            result.period_top = WorkspacePeriodTop.validate(data.period_top, trend);
         }
 
         return result;

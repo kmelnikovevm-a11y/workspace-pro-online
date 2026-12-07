@@ -419,6 +419,9 @@ const WorkspacePublicationRouter = (() => {
             const result =
                 await WorkspacePublicationV2.prepare(id);
 
+            const periodTop = WorkspacePeriodTop.prepare(workbook, result.trend);
+            if (Object.keys(periodTop).length) result.period_top = periodTop;
+
             return WorkspacePublicationValidatorV2
                 .validate(result);
         }

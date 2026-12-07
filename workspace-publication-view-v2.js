@@ -26,7 +26,7 @@ const WorkspacePublicationViewV2 = (() => {
         return node;
     }
 
-    function exportWorkbook(data, model, stage, from, to, topRows, trendRows) {
+    function exportWorkbook(data, model, stage, from, to, topRows, trendRows, method, period) {
         const workbook = XLSX.utils.book_new();
         const allModels = model === "ALL";
         const modelText = allModels ? "Все модели" : WorkspaceModelLabel(model);
@@ -48,13 +48,14 @@ const WorkspacePublicationViewV2 = (() => {
             ["Динамика с", from || "—"],
             ["Динамика по", to || "—"],
             ["Отчёт подготовлен (UTC)", new Date(data.prepared_at).toISOString()],
-            ["Период для TOP 3", "Весь исходный отчётный период, фильтр дат не применяется."],
+            ["Период для TOP 3", period],
+            ["Метод расчёта TOP", method],
             ["Что показывает динамика", "Сумма по отчётным блокам, не число уникальных автомобилей."],
             ["Среднее за 7 дней", "Значение из опубликованного отчёта, без пересчёта по выбранным датам."]
         ], [31, 86]);
 
         addSheet("TOP 3", [
-            ["Модель", "Этап", "Ранг", "Уникальные ошибки"],
+            ["Модель", "Этап", "Ранг", "Количество (" + method + ")"],
             ...topRows.map(row => [
                 WorkspaceModelLabel(row.model), row.stage, row.rank, row.errors
             ])
@@ -180,6 +181,28 @@ const WorkspacePublicationViewV2 = (() => {
         from.setAttribute("aria-label", "Динамика: дата с");
         to.setAttribute("aria-label", "Динамика: дата по");
 
+        const mode = control("Расчёт TOP", "select");
+        mode.setAttribute("aria-label", "Расчёт TOP");
+        const modeLabels = {
+            report: "TOP из исходного отчёта",
+            first: "По первому тесту",
+            events: "Точный TOP по журналу"
+        };
+        mode.add(new Option(modeLabels.report, "report"));
+        for (const key of ["first", "events"]) {
+            const option = new Option(modeLabels[key] + (data.period_top?.[key] ? "" : " (нет данных)"), key);
+            option.disabled = !data.period_top?.[key];
+            mode.add(option);
+        }
+        mode.value = data.period_top?.events ? "events" : data.period_top?.first ? "first" : "report";
+
+        const apply = element("button", "Применить период", controls);
+        apply.type = "button";
+        const periodStatus = element("span", "", controls);
+        periodStatus.setAttribute("role", "status");
+        const currentPeriod = element("p", null, parent);
+        let applied = {from: "", to: ""};
+
         const reset = element(
             "button",
             "\u0421\u0431\u0440\u043e\u0441\u0438\u0442\u044c",
@@ -202,9 +225,23 @@ const WorkspacePublicationViewV2 = (() => {
 
         function trendForDates() {
             return modelRows().filter(row =>
-                (!from.value || row.date >= from.value) &&
-                (!to.value || row.date <= to.value)
+                (!applied.from || row.date >= applied.from) &&
+                (!applied.to || row.date <= applied.to)
             );
+        }
+
+        function currentTop() {
+            if (mode.value === "report") return data.statistics;
+            return WorkspacePeriodTop.rowsFor(data.period_top[mode.value], applied.from, applied.to);
+        }
+
+        function displayedDay(day) {
+            return day.split("-").reverse().join(".");
+        }
+
+        function topPeriod() {
+            if (mode.value === "report") return "Весь исходный отчётный период. Фильтр дат на этот TOP не влияет.";
+            return "С " + displayedDay(applied.from) + " по " + displayedDay(applied.to) + " включительно.";
         }
 
         if (!isPreview && data.demo !== true) {
@@ -216,7 +253,7 @@ const WorkspacePublicationViewV2 = (() => {
             download.addEventListener("click", () => {
                 try {
                     const stage = results.querySelector('[aria-label="Фильтр этапов"]')?.value || "ALL";
-                    const topRows = data.statistics.filter(row =>
+                    const topRows = currentTop().filter(row =>
                         (model.value === "ALL" || row.model === model.value) &&
                         (stage === "ALL" || row.stage === stage)
                     );
@@ -227,7 +264,7 @@ const WorkspacePublicationViewV2 = (() => {
                         return;
                     }
 
-                    exportWorkbook(data, model.value, stage, from.value, to.value, topRows, trendRows);
+                    exportWorkbook(data, model.value, stage, applied.from, applied.to, topRows, trendRows, modeLabels[mode.value], topPeriod());
                     exportStatus.textContent = "Файл Excel сформирован.";
                 } catch (error) {
                     console.error("Не удалось выгрузить статистику:", error);
@@ -236,7 +273,7 @@ const WorkspacePublicationViewV2 = (() => {
             });
         }
 
-        function updateDates() {
+        function updateDates(keepPeriod = false) {
 
             const dates = modelRows()
                 .map(row => row.date)
@@ -253,13 +290,23 @@ const WorkspacePublicationViewV2 = (() => {
                     dates[dates.length - 1] || "";
             }
 
-            from.value = from.min;
-            to.value = to.max;
+            const a = keepPeriod && applied.from > from.min ? applied.from : from.min;
+            const b = keepPeriod && applied.to && applied.to < to.max ? applied.to : to.max;
+            applied = a <= b && dates.length ? {from: a, to: b} : {from: from.min, to: to.max};
+            from.value = applied.from;
+            to.value = applied.to;
+            apply.disabled = !dates.length;
+            periodStatus.textContent = "";
         }
 
         function update() {
 
+            const oldStage = results.querySelector('[aria-label="Фильтр этапов"]')?.value;
             results.replaceChildren();
+            currentPeriod.textContent = applied.from && applied.to
+                ? "Применённый период: " + displayedDay(applied.from) + " – " + displayedDay(applied.to)
+                : "В этой публикации нет дат для фильтра.";
+            const topRows = currentTop();
 
             const selected = available.filter(name =>
                 model.value === "ALL" ||
@@ -270,9 +317,17 @@ const WorkspacePublicationViewV2 = (() => {
 
             element(
                 "p",
-                "\u0417\u0430 \u0432\u0435\u0441\u044c \u043e\u0442\u0447\u0435\u0442\u043d\u044b\u0439 \u043f\u0435\u0440\u0438\u043e\u0434",
+                modeLabels[mode.value] + ". " + topPeriod(),
                 results
             );
+
+            if (mode.value === "first") {
+                element("p", "Считаются строки NOK из DTC List по дате первого теста. Это не число уникальных срабатываний за период.", results);
+            } else if (mode.value === "events") {
+                element("p", "Повтор одной ошибки на одной машине в том же блоке и на том же этапе считается один раз за выбранный период.", results);
+            } else if (!data.period_top) {
+                element("p", "Эта публикация не содержит TOP по датам. Для пересчёта администратору нужно заново подготовить и опубликовать отчёт.", results);
+            }
 
             for (const name of selected) {
 
@@ -290,7 +345,7 @@ const WorkspacePublicationViewV2 = (() => {
 
                 for (const stage of stages) {
 
-                    const record = data.statistics.find(
+                    const record = topRows.find(
                         row => row.model === name &&
                                row.stage === stage &&
                                row.rank === 1
@@ -329,10 +384,17 @@ const WorkspacePublicationViewV2 = (() => {
             }
 
             WorkspaceModelTables.render(
-                data.statistics,
+                topRows,
                 results,
-                model.value
+                model.value,
+                {note: topPeriod(), countLabel: mode.value === "first" ? "Строки NOK" : "Уникальные ошибки"}
             );
+
+            const stageControl = results.querySelector('[aria-label="Фильтр этапов"]');
+            if (oldStage && stageControl) {
+                stageControl.value = oldStage;
+                stageControl.dispatchEvent(new Event("change"));
+            }
 
             element(
                 "h3",
@@ -374,52 +436,28 @@ const WorkspacePublicationViewV2 = (() => {
             }
         }
 
-        function correctDates(changed) {
-
-            for (const input of [from, to]) {
-
-                if (!input.min) continue;
-
-                if (!input.value) {
-
-                    input.value = input === from
-                        ? input.min
-                        : input.max;
-                }
-
-                if (input.value < input.min) {
-                    input.value = input.min;
-                }
-
-                if (input.value > input.max) {
-                    input.value = input.max;
-                }
+        function applyDates() {
+            if (!from.value || !to.value || !from.validity.valid ||
+                !to.validity.valid || from.value > to.value) {
+                periodStatus.textContent = "Укажи даты в пределах отчёта. Начальная дата должна быть не позже конечной.";
+                return;
             }
-
-            if (from.value > to.value) {
-
-                if (changed === from) {
-                    to.value = from.value;
-                } else {
-                    from.value = to.value;
-                }
-            }
-
+            applied = {from: from.value, to: to.value};
+            periodStatus.textContent = "";
             update();
         }
 
         model.addEventListener("change", () => {
-            updateDates();
+            updateDates(true);
             update();
         });
-
-        from.addEventListener("change", () => {
-            correctDates(from);
-        });
-
-        to.addEventListener("change", () => {
-            correctDates(to);
-        });
+        mode.addEventListener("change", update);
+        apply.addEventListener("click", applyDates);
+        for (const input of [from, to]) {
+            input.addEventListener("input", () => {
+                periodStatus.textContent = "Чтобы обновить данные, нажми «Применить период».";
+            });
+        }
 
         reset.addEventListener("click", () => {
             model.value = "ALL";
