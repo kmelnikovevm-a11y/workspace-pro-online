@@ -14,11 +14,20 @@ const WorkspaceCloud = (() => {
     const publicationPath = "/rest/v1/workspace_publications?id=eq.1&select=analytics,updated_at";
     let session = null;
 
-    async function request(path, method = "GET", body, auth = false, rawType) {
-        const headers = {
-            "apikey": key
-        };
-        if (body !== undefined) headers["Content-Type"] = rawType || "application/json";
+    function operationName(path, method) {
+        if (path.startsWith("/auth/")) return "Вход администратора";
+        if (path.startsWith("/rest/v1/workspace_admins")) return "Проверка прав администратора";
+        if (path.startsWith("/storage/v1/object/sign/")) return "Получение ссылки на оригинал";
+        if (path.startsWith("/storage/v1/object/")) return "Загрузка исходного Excel";
+        if (method === "POST") return "Сохранение публикации";
+        if (path.endsWith("select=original_file")) return "Проверка хранилища оригиналов";
+        return "Чтение опубликованной статистики";
+    }
+
+    async function request(path, method = "GET", body, auth = false) {
+        const headers = {"apikey": key};
+        const multipart = typeof FormData !== "undefined" && body instanceof FormData;
+        if (body !== undefined && !multipart) headers["Content-Type"] = "application/json";
 
         if (auth) {
             if (!session) throw new Error("Administrator login required");
@@ -29,23 +38,41 @@ const WorkspaceCloud = (() => {
             headers.Prefer = "resolution=merge-duplicates,return=minimal";
         }
 
-        const response = await fetch(url + path, {
-            method,
-            headers,
-            cache: "no-store",
-            credentials: "omit",
-            body: body === undefined || rawType ? body : JSON.stringify(body)
-        });
+        const controller = new AbortController();
+        const seconds = multipart ? 120 : 25;
+        const timer = setTimeout(() => controller.abort(), seconds * 1000);
+        const operation = operationName(path, method);
+        try {
+            const response = await fetch(url + path, {
+                method,
+                headers,
+                cache: "no-store",
+                credentials: "omit",
+                signal: controller.signal,
+                body: body === undefined || multipart ? body : JSON.stringify(body)
+            });
+            const text = await response.text();
 
-        const text = await response.text();
+            if (!response.ok) {
+                const error = new Error(operation + " — Supabase HTTP " + response.status + ": " + text);
+                try { error.code = JSON.parse(text).code; } catch {}
+                throw error;
+            }
 
-        if (!response.ok) {
-            const error = new Error("Supabase HTTP " + response.status + ": " + text);
-            try { error.code = JSON.parse(text).code; } catch {}
+            return text ? JSON.parse(text) : null;
+        } catch (error) {
+            if (controller.signal.aborted) {
+                const suffix = operation === "Сохранение публикации"
+                    ? " Проверьте раздел «Общая статистика» перед повтором." : "";
+                throw new Error(operation + ": сервер не ответил за " + seconds + " сек." + suffix);
+            }
+            if (error?.name === "TypeError") {
+                throw new Error(operation + ": не удалось соединиться с Supabase.");
+            }
             throw error;
+        } finally {
+            clearTimeout(timer);
         }
-
-        return text ? JSON.parse(text) : null;
     }
 
     async function login(email, password) {
@@ -149,8 +176,10 @@ const WorkspaceCloud = (() => {
                 throw error;
             }
             const path = crypto.randomUUID() + "." + extension;
-            await request("/storage/v1/object/" + bucket + "/" + path,
-                "POST", original, true, sourceTypes[extension]);
+            const form = new FormData();
+            form.append("cacheControl", "0");
+            form.append("", original.slice(0, original.size, sourceTypes[extension]), path);
+            await request("/storage/v1/object/" + bucket + "/" + path, "POST", form, true);
             originalInfo = {
                 path, name: original.name, for_prepared_at: data.prepared_at,
                 for_updated_at: updatedAt
