@@ -610,22 +610,41 @@ const WorkspacePublicationRouter = (() => {
                 if (!email) return;
 
                 const dialog = document.createElement("dialog");
+                const title = document.createElement("h3");
+                title.id = "publicationLoginTitle";
+                title.textContent = "Вход администратора";
+                dialog.setAttribute("aria-labelledby", title.id);
+
                 const input = document.createElement("input");
+                input.id = "publicationAdminPassword";
                 input.type = "password";
-                input.placeholder = "Пароль администратора";
                 input.autocomplete = "current-password";
+                input.required = true;
+                input.autofocus = true;
+
+                const label = document.createElement("label");
+                label.htmlFor = input.id;
+                label.textContent = "Пароль администратора платформы";
+                label.style.display = "block";
 
                 const form = document.createElement("form");
                 const submit = document.createElement("button");
+                submit.type = "submit";
                 submit.textContent = "Войти";
-                submit.value = "login";
 
                 const cancel = document.createElement("button");
+                cancel.type = "button";
                 cancel.textContent = "Отмена";
-                cancel.value = "cancel";
 
-                form.append(input, submit, cancel);
-                dialog.appendChild(form);
+                // Handle the form locally; no browser form submission or navigation.
+                form.addEventListener("submit", event => {
+                    event.preventDefault();
+                    if (input.value) dialog.close("login");
+                });
+                cancel.addEventListener("click", () => dialog.close("cancel"));
+
+                form.append(label, input, submit, cancel);
+                dialog.append(title, form);
                 document.body.appendChild(dialog);
 
                 const password = await new Promise(resolve => {
@@ -637,9 +656,11 @@ const WorkspacePublicationRouter = (() => {
                         resolve(value);
                     }, {once: true});
                     dialog.showModal();
+                    input.focus();
                 });
 
                 if (!password) return;
+                status.textContent = "Проверка входа администратора...";
                 await WorkspaceCloud.login(email, password);
             }
 
